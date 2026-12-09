@@ -1,4 +1,4 @@
-# Monorepo UEG2 — Autenticação e Gestão de Usuários (Starter/Stub Project)
+# Agenda de Salas UEG — Sistema de Reserva de Salas e Laboratórios
 
 Este repositório serve como um **projeto base (starter/stub project)** moderno e estruturado para o portal acadêmico da UEG, integrando as camadas de **Autenticação Segura** e **Gestão Administrativa** de ponta a ponta. A arquitetura foi concebida sob os pilares de alto desempenho, reatividade baseada em Signals e testes rigorosos (TDD).
 
