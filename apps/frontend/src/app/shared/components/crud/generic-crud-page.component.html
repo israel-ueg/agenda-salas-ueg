@@ -1,0 +1,59 @@
+@if (config(); as cfg) {
+  <div class="p-1 sm:p-2 max-w-7xl mx-auto flex flex-col gap-4">
+    <!-- Cabeçalho da Página -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-2xl font-bold text-foreground tracking-tight">
+          {{ cfg.title }}
+        </h1>
+        @if (cfg.subtitle) {
+          <p class="text-sm text-muted-foreground">{{ cfg.subtitle }}</p>
+        }
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+        @for (action of visibleHeaderActions(); track action.id) {
+          <button
+            type="button"
+            ui-button
+            [variant]="action.variant ?? 'outline'"
+            [attr.data-testid]="'crud-page-header-action-' + action.id"
+            (click)="action.handler()"
+          >
+            {{ action.label }}
+          </button>
+        }
+
+        @if (canCreate()) {
+          <button
+            type="button"
+            ui-button
+            variant="default"
+            data-testid="crud-page-create-btn"
+            (click)="openCreateModal()"
+            class="gap-2"
+          >
+            <span>+ {{ createButtonLabel() }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Barra de Filtros Inteligente -->
+    <app-smart-filter-bar
+      [config]="meta()?.filters ?? null"
+      (filterChange)="onFilterChange($event)"
+    ></app-smart-filter-bar>
+
+    <!-- Tabela de Dados e Paginador -->
+    <div class="flex flex-col">
+      <ui-data-table
+        [dataSource]="dataSource()"
+        [emptyTitle]="'Nenhum(a) ' + cfg.entityLabel.toLowerCase() + ' encontrado(a)'"
+      ></ui-data-table>
+
+      <ui-paginator [dataSource]="paginatorDataSource()"></ui-paginator>
+    </div>
+  </div>
+}
+

@@ -1,0 +1,25 @@
+<div class="relative w-full flex flex-col gap-1.5">
+  @if (label()) {
+    <label [for]="id()" class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-foreground">
+      {{ label() }}
+    </label>
+  }
+  
+  <div class="relative">
+    <input
+      [id]="id()"
+      [type]="type()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [value]="value()"
+      (input)="onInputChange($event)"
+      (blur)="handleBlur()"
+      [class]="inputClasses()"
+      [attr.aria-invalid]="!!displayError()"
+    />
+  </div>
+  
+  @if (displayError()) {
+    <p class="text-sm text-destructive font-medium" data-testid="field-error">{{ displayError() }}</p>
+  }
+</div>
