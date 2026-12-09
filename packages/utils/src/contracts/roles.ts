@@ -15,3 +15,5 @@ export interface RolesSyncResultDto {
   removedActions: number;
   totalActiveActions: number;
 }
+
+export const RESERVAS_GERENCIAR_TODAS_ROLE = "reservas:gerenciar-todas";

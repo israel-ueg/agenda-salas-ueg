@@ -23,15 +23,15 @@
 
 > **Contexto:** `specs/reservas-salas.md` (Seção 3), `packages/utils/src/contracts/entities.ts`, `error-codes.ts`, `roles.ts`, `contracts.spec.ts`.
 
-- [ ] 1.1 **Testes** em `packages/utils/src/contracts/contracts.spec.ts`:
+- [x] 1.1 **Testes** em `packages/utils/src/contracts/contracts.spec.ts`:
   - `should export SALA_TIPOS, SALA_RECURSOS, RESERVA_FINALIDADES and RESERVA_STATUS`
   - `should export HORARIOS_RESERVA from 07:00 to 23:00 in 30 minute steps (33 items, ascending)`
   - `should include all reservation error codes in ERROR_CODES`
   - `should export a valid reservas:gerenciar-todas role matching ROLE_FORMAT`
-- [ ] 1.2 Em `entities.ts`: constantes, tipos, `SalaDto`, `ReservaDto`, `AgendaItemDto`, `SalaUsoDto`, `DashboardResumoDto`.
-- [ ] 1.3 Em `error-codes.ts`: os 7 códigos da tabela 3.3.
-- [ ] 1.4 Em `roles.ts`: exportar a constante `RESERVAS_GERENCIAR_TODAS_ROLE = 'reservas:gerenciar-todas'`.
-- [ ] 1.5 **Checkpoint:** `pnpm --filter @repo/utils test && pnpm --filter @repo/utils build`.
+- [x] 1.2 Em `entities.ts`: constantes, tipos, `SalaDto`, `ReservaDto`, `AgendaItemDto`, `SalaUsoDto`, `DashboardResumoDto`.
+- [x] 1.3 Em `error-codes.ts`: os 7 códigos da tabela 3.3.
+- [x] 1.4 Em `roles.ts`: exportar a constante `RESERVAS_GERENCIAR_TODAS_ROLE = 'reservas:gerenciar-todas'`.
+- [x] 1.5 **Checkpoint:** `pnpm --filter @repo/utils test && pnpm --filter @repo/utils build`.
 
 **Verificação pelo usuário:** nenhum efeito visível na tela. Os testes do pacote passam.
 
