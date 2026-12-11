@@ -6,6 +6,7 @@ import { Funcionalidade } from '../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entity';
 import { Categoria } from '../categorias/entities/categoria.entity';
 import { Filme } from '../filmes/entities/filme.entity';
+import { Sala } from '../salas/entities/sala.entity';
 
 describe('Database Migrations Integration', () => {
   let dataSource: DataSource;
@@ -21,6 +22,7 @@ describe('Database Migrations Integration', () => {
         FuncionalidadeAcao,
         Categoria,
         Filme,
+        Sala,
       ],
       migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
       synchronize: false,
@@ -38,7 +40,7 @@ describe('Database Migrations Integration', () => {
 
   it('should apply all migrations on an empty in-memory database', async () => {
     const executedMigrations = await dataSource.runMigrations();
-    expect(executedMigrations.length).toBe(3);
+    expect(executedMigrations.length).toBe(4);
     expect(executedMigrations[0].name).toContain('InitialSchema');
     expect(executedMigrations[1].name).toContain(
       'CreateFuncionalidadesAndAcoes',
@@ -46,6 +48,7 @@ describe('Database Migrations Integration', () => {
     expect(executedMigrations[2].name).toContain(
       'CreateFilmesAndFilmesCategorias',
     );
+    expect(executedMigrations[3].name).toContain('CreateSalas');
   });
 
   it('should create tables users, perfis, users_perfis, categorias, funcionalidades, funcionalidades_acoes, perfis_funcionalidades_acoes, filmes and filmes_categorias', async () => {
@@ -62,6 +65,7 @@ describe('Database Migrations Integration', () => {
       'perfis_funcionalidades_acoes',
       'filmes',
       'filmes_categorias',
+      'salas',
     ];
     for (const table of tables) {
       const tableExists = await queryRunner.hasTable(table);
@@ -75,6 +79,7 @@ describe('Database Migrations Integration', () => {
       'funcionalidades',
       'funcionalidades_acoes',
       'filmes',
+      'salas',
     ]) {
       const columns = await queryRunner.getTable(table);
       expect(columns?.findColumnByName('id')).toBeDefined();
@@ -109,6 +114,7 @@ describe('Database Migrations Integration', () => {
 
   it('should revert all migrations cleanly', async () => {
     await dataSource.runMigrations();
+    await dataSource.undoLastMigration(); // Undo CreateSalas
     await dataSource.undoLastMigration(); // Undo CreateFilmesAndFilmesCategorias
     await dataSource.undoLastMigration(); // Undo CreateFuncionalidadesAndAcoes
     await dataSource.undoLastMigration(); // Undo InitialSchema
@@ -124,6 +130,7 @@ describe('Database Migrations Integration', () => {
       'perfis_funcionalidades_acoes',
       'filmes',
       'filmes_categorias',
+      'salas',
     ];
     for (const table of tables) {
       const tableExists = await queryRunner.hasTable(table);
@@ -232,5 +239,47 @@ describe('Database Migrations Integration', () => {
     const saved = await repo.save(f3);
     expect(saved.id).toBeDefined();
     expect(saved.id).not.toBe(f1.id);
+  });
+
+  it('should reject duplicate active (nome, bloco) on salas, but allow reusing after soft-delete', async () => {
+    await dataSource.runMigrations();
+    const repo = dataSource.getRepository(Sala);
+
+    const s1 = repo.create({
+      nome: 'Sala 101',
+      bloco: 'Bloco A',
+      tipo: 'Sala de aula',
+      capacidade: 40,
+      recursos: ['Projetor'],
+      observacoes: null,
+      ativo: true,
+    });
+    await repo.save(s1);
+
+    const s2 = repo.create({
+      nome: 'Sala 101',
+      bloco: 'Bloco A',
+      tipo: 'Sala de aula',
+      capacidade: 35,
+      recursos: [],
+      observacoes: null,
+      ativo: true,
+    });
+    await expect(repo.save(s2)).rejects.toThrow();
+
+    await repo.softRemove(s1);
+
+    const s3 = repo.create({
+      nome: 'Sala 101',
+      bloco: 'Bloco A',
+      tipo: 'Sala de aula',
+      capacidade: 35,
+      recursos: [],
+      observacoes: null,
+      ativo: true,
+    });
+    const saved = await repo.save(s3);
+    expect(saved.id).toBeDefined();
+    expect(saved.id).not.toBe(s1.id);
   });
 });

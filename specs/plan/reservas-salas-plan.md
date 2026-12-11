@@ -41,11 +41,11 @@
 
 > **Contexto:** Seções 4.1 e 5.1 da spec; módulo `apps/backend/src/filmes/` inteiro; `categorias/categorias.service.ts` (regra de "em uso"); `database/data-source.ts`; `app.module.ts`.
 
-- [ ] 2.1 Entidade `salas/entities/sala.entity.ts` (estende `BaseEntity`, `recursos` como `simple-json`, `@EntityStatus()` em `ativo`, índice único parcial `(nome, bloco)`). Registrar em `data-source.ts`.
-- [ ] 2.2 Migration `database/migrations/1793400000000-CreateSalas.ts` com `up` e `down`.
-- [ ] 2.3 DTOs `salas/dto/sala.dto.ts` com `class-validator`, `@ApiProperty` e `@FormFieldMeta` (tipo e recursos usam `optionsStatic`; recursos é `multiselect`). `UpdateSalaDto extends createUpdateDto(CreateSalaDto)`.
-- [ ] 2.4 `salas/sala.config.ts` com filtros (nome `like` rápido, bloco `like` rápido, tipo `select` rápido, capacidade numérico, ativo `boolean` rápido) e `sortable`.
-- [ ] 2.5 **Testes** em `salas/salas.service.spec.ts`:
+- [x] 2.1 Entidade `salas/entities/sala.entity.ts` (estende `BaseEntity`, `recursos` como `simple-json`, `@EntityStatus()` em `ativo`, índice único parcial `(nome, bloco)`). Registrar em `data-source.ts`.
+- [x] 2.2 Migration `database/migrations/1793400000000-CreateSalas.ts` com `up` e `down`.
+- [x] 2.3 DTOs `salas/dto/sala.dto.ts` com `class-validator`, `@ApiProperty` e `@FormFieldMeta` (tipo e recursos usam `optionsStatic`; recursos é `multiselect`). `UpdateSalaDto extends createUpdateDto(CreateSalaDto)`.
+- [x] 2.4 `salas/sala.config.ts` com filtros (nome `like` rápido, bloco `like` rápido, tipo `select` rápido, capacidade numérico, ativo `boolean` rápido) e `sortable`.
+- [x] 2.5 **Testes** em `salas/salas.service.spec.ts`:
   - `should create a sala with default ativo true`
   - `should throw SALA_NOME_EXISTS when nome and bloco already exist (case-insensitive)`
   - `should allow same nome in a different bloco`
@@ -53,10 +53,10 @@
   - `should throw SALA_COM_RESERVAS_FUTURAS when inactivating a sala with future confirmed reservas`
   - `should throw SALA_COM_RESERVAS_FUTURAS when removing a sala with future confirmed reservas`
   - `should allow inactivating a sala with only past or cancelled reservas`
-  > Os três últimos testes podem ser escritos aqui com o repositório de `Reserva` mockado, ou movidos para o fim da Fase 4, quando a entidade existir. Registrar a decisão no plano.
-- [ ] 2.6 `SalasService` com os validadores nomeados (`validarNomeUnicoPorBlocoCreate/Update`, `validarSalaSemReservasFuturasUpdate/Remove`).
-- [ ] 2.7 `SalasController` (factory) e `SalasModule`; registrar no `AppModule`.
-- [ ] 2.8 **Checkpoint:** `pnpm --filter backend test` e `pnpm --filter backend build`.
+  > Os três últimos testes podem ser escritos aqui com o repositório de `Reserva` mockado, ou movidos para o fim da Fase 4, quando a entidade existir. Registrar a decisão no plano. *(Decisão: os 3 testes já foram escritos e validados na Fase 2 usando tabela `reservas` no SQLite em memória em `salas.service.spec.ts` e consulta via `QueryBuilder`; na Fase 4.9 serão complementados com a entidade `Reserva`.)*
+- [x] 2.6 `SalasService` com os validadores nomeados (`validarNomeUnicoPorBlocoCreate/Update`, `validarSalaSemReservasFuturasUpdate/Remove`).
+- [x] 2.7 `SalasController` (factory) e `SalasModule`; registrar no `AppModule`.
+- [x] 2.8 **Checkpoint:** `pnpm --filter backend test` e `pnpm --filter backend build`.
 
 **Verificação pelo usuário:** com `pnpm dev` rodando, abrir `http://localhost:3000/api/docs` e ver a seção **salas** no Swagger.
 

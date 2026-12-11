@@ -13,6 +13,7 @@ import { CrudModule } from './common/crud/crud.module';
 import { PerfisModule } from './perfis/perfis.module';
 import { CategoriasModule } from './categorias/categorias.module';
 import { FilmesModule } from './filmes/filmes.module';
+import { SalasModule } from './salas/salas.module';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
@@ -28,6 +29,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     PerfisModule,
     CategoriasModule,
     FilmesModule,
+    SalasModule,
     UsersModule,
     AuthModule,
     MailerModule,

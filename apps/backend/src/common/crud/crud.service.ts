@@ -43,7 +43,7 @@ export class CrudDeps {
     public readonly runner: TransactionRunner,
     public readonly permissions: PermissionsService,
     public readonly mask: MaskService,
-  ) { }
+  ) {}
 }
 
 export abstract class CrudService<
@@ -147,9 +147,7 @@ export abstract class CrudService<
       ctx.operation === 'create'
         ? this.config.createDto
         : this.config.updateDto;
-    const fieldsMeta = getFormFieldsMeta(
-      dtoClass as new (...args: unknown[]) => unknown,
-    );
+    const fieldsMeta = getFormFieldsMeta(dtoClass);
     const rawInput = input as Record<string, unknown>;
     const entityMetadata = ctx.manager.connection.getMetadata(
       this.config.entity,
@@ -189,16 +187,14 @@ export abstract class CrudService<
       ];
       const currentIds = Array.isArray(currentList)
         ? currentList
-          .filter((item): item is BaseEntity => item instanceof BaseEntity)
-          .map((item) => item.id)
+            .filter((item): item is BaseEntity => item instanceof BaseEntity)
+            .map((item) => item.id)
         : [];
 
       const nextIds = Array.isArray(rawValue)
         ? Array.from(
-          new Set(
-            rawValue.filter((v): v is string => typeof v === 'string'),
-          ),
-        )
+            new Set(rawValue.filter((v): v is string => typeof v === 'string')),
+          )
         : [];
 
       await ctx.manager

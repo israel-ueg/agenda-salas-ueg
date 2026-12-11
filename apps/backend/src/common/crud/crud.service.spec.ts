@@ -700,7 +700,7 @@ describe('CrudService', () => {
         [p.id],
       );
 
-      class HardCreateDto { }
+      class HardCreateDto {}
       class HardUpdateDto {
         version!: number;
       }
@@ -709,7 +709,7 @@ describe('CrudService', () => {
         Perfil,
         HardCreateDto,
         HardUpdateDto
-      > { }
+      > {}
 
       const hardPerfilService = new HardPerfilService(deps, {
         resource: 'perfis',
@@ -826,13 +826,13 @@ describe('CrudService', () => {
           })
           parceiroId?: string;
         }
-        class UpdateContratoDto extends createUpdateDto(CreateContratoDto) { }
+        class UpdateContratoDto extends createUpdateDto(CreateContratoDto) {}
 
         class TestContratoService extends CrudService<
           TestContratoEntity,
           CreateContratoDto,
           UpdateContratoDto
-        > { }
+        > {}
 
         const contratoService = new TestContratoService(localDeps, {
           resource: 'test-contratos',
@@ -938,7 +938,13 @@ describe('CrudService', () => {
       const localDs = new DataSource({
         type: 'sqlite',
         database: ':memory:',
-        entities: [TestTagEntity, TestArtigoEntity, Perfil, Funcionalidade, FuncionalidadeAcao],
+        entities: [
+          TestTagEntity,
+          TestArtigoEntity,
+          Perfil,
+          Funcionalidade,
+          FuncionalidadeAcao,
+        ],
         synchronize: true,
         logging: false,
       });
@@ -962,13 +968,13 @@ describe('CrudService', () => {
           })
           tagIds?: string[];
         }
-        class UpdateArtigoDto extends createUpdateDto(CreateArtigoDto) { }
+        class UpdateArtigoDto extends createUpdateDto(CreateArtigoDto) {}
 
         class TestArtigoService extends CrudService<
           TestArtigoEntity,
           CreateArtigoDto,
           UpdateArtigoDto
-        > { }
+        > {}
 
         const artigoService = new TestArtigoService(localDeps, {
           resource: 'test-artigos',
