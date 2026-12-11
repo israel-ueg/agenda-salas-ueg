@@ -6,7 +6,9 @@ export type SidebarIconName =
   | 'film'
   | 'folder'
   | 'layers'
-  | 'settings';
+  | 'settings'
+  | 'calendar'
+  | 'building';
 
 export interface SidebarMenuItem {
   /** Identificador único do item de menu */
@@ -38,41 +40,25 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
     exact: true,
   },
   {
-    id: 'reservas',
-    label: 'Reservas',
-    icon: 'layers',
-    route: '/reservas',
-    exact: true,
-    roles: ['reservas:read'],
-  },
-  {
-    id: 'salas',
-    label: 'Salas',
-    icon: 'layers',
-    route: '/salas',
-    exact: true,
-    roles: ['salas:read'],
-  },
-  {
-    id: 'catalogo',
-    label: 'Catálogo',
-    icon: 'layers',
+    id: 'espacos',
+    label: 'Espaços',
+    icon: 'building',
     children: [
       {
-        id: 'filmes',
-        label: 'Filmes',
-        icon: 'film',
-        route: '/filmes',
+        id: 'reservas',
+        label: 'Reservas',
+        icon: 'calendar',
+        route: '/reservas',
         exact: true,
-        roles: ['filmes:read'],
+        roles: ['reservas:read'],
       },
       {
-        id: 'categorias',
-        label: 'Categorias',
-        icon: 'tag',
-        route: '/categorias',
+        id: 'salas',
+        label: 'Salas',
+        icon: 'building',
+        route: '/salas',
         exact: true,
-        roles: ['categorias:read'],
+        roles: ['salas:read'],
       },
     ],
   },

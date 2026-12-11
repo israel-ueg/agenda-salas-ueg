@@ -1,6 +1,41 @@
 # Agenda de Salas UEG — Sistema de Reserva de Salas e Laboratórios
 
-Este repositório serve como um **projeto base (starter/stub project)** moderno e estruturado para o portal acadêmico da UEG, integrando as camadas de **Autenticação Segura** e **Gestão Administrativa** de ponta a ponta. A arquitetura foi concebida sob os pilares de alto desempenho, reatividade baseada em Signals e testes rigorosos (TDD).
+Este repositório implementa o **Sistema de Reserva de Salas e Laboratórios da UEG**, construído sobre um monorepo com **NestJS 11** no backend, **Angular 21** no frontend, banco SQLite com TypeORM e autenticação JWT com controle de acesso por perfis e permissões.
+
+---
+
+## 🏫 Sistema de Reserva de Salas
+
+### O que o sistema faz
+- **Gestão de Salas e Laboratórios (`/salas`)**: cadastro completo de espaços (nome, bloco, tipo, capacidade, recursos e observações), impedindo nomes duplicados no mesmo bloco e bloqueando inativação ou exclusão de salas que possuam reservas futuras confirmadas.
+- **Reserva de Salas (`/reservas`)**: agendamento por data e faixa de horário em blocos de 30 minutos (`07:00` às `23:00`), validando automaticamente conflitos de horário, datas/horários passados, capacidade máxima da sala e permissão de dono da reserva (apenas o autor ou quem possui `reservas:gerenciar-todas` pode alterar ou excluir). Cancelamentos são feitos alterando o status para **Cancelada**, liberando o horário.
+- **Painel Inicial (`/dashboard`)**: mostra os cartões de **Reservas hoje**, **Salas livres agora** e **Salas ativas**, a **Agenda de hoje** e o ranking das **5 salas mais reservadas no mês**.
+
+### Como rodar do zero
+1. Instale as dependências na raiz do repositório:
+   ```bash
+   pnpm install
+   ```
+2. Crie o arquivo de ambiente do backend copiando o exemplo:
+   ```bash
+   cp apps/backend/.env.example apps/backend/.env
+   ```
+3. Inicie o backend e o frontend em paralelo:
+   ```bash
+   pnpm dev
+   ```
+   - Frontend Angular: `http://localhost:4200`
+   - Documentação da API (Swagger): `http://localhost:3000/api/docs`
+
+### Ativar dados de demonstração e reiniciar o banco
+- Para criar automaticamente o perfil **Professor**, o usuário professor, 6 salas e 8 reservas de exemplo (relativas à data atual, incluindo uma em andamento), defina `SEED_DEMO=true` em `apps/backend/.env` antes de iniciar o sistema.
+- Para limpar todos os dados e reiniciar o banco do zero, pare o servidor, apague o arquivo `apps/backend/database.sqlite` e execute `pnpm dev` novamente.
+
+### Usuários de demonstração (quando `SEED_DEMO=true`)
+| Perfil | E-mail | Senha | Permissões principais |
+| :--- | :--- | :--- | :--- |
+| **Administrador** | `admin@ueg.br` | `admin123` | Acesso total (usuários, perfis, salas e todas as reservas) |
+| **Professor** | `professor@ueg.br` | `prof123` | Consultar salas, listar/criar reservas e alterar apenas suas próprias reservas |
 
 ---
 

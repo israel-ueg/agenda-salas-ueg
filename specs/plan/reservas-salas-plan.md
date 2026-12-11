@@ -149,10 +149,10 @@
 
 > **Contexto:** Seções 7.4 e 8 da spec; `sidebar-menu.config.ts`; `sidebar-icon.component.ts`; `database/seed/seed.service.ts`; `.env.example`.
 
-- [ ] 7.1 Sidebar final: Início, grupo **Espaços** (Reservas, Salas) e grupo Administração. Remover o grupo Catálogo. Adicionar os ícones `calendar` e `building`. Atualizar o spec da sidebar se existir teste dependente.
-- [ ] 7.2 Seed de demonstração idempotente controlado por `SEED_DEMO=true` (perfil Professor, usuário professor, 6 salas, 8 reservas relativas à data atual). Documentar `SEED_DEMO` em `apps/backend/.env.example`. **Teste:** `should not duplicate demo data when run twice`.
-- [ ] 7.3 Atualizar o `README.md` com uma seção curta "Sistema de Reserva de Salas": o que faz, como rodar, usuários de demonstração.
-- [ ] 7.4 **Checkpoint final:** `pnpm test`, `pnpm build` e `pnpm lint` na raiz, todos sem erros.
+- [x] 7.1 Sidebar final: Início, grupo **Espaços** (Reservas, Salas) e grupo Administração. Remover o grupo Catálogo. Adicionar os ícones `calendar` e `building`. Atualizar o spec da sidebar se existir teste dependente.
+- [x] 7.2 Seed de demonstração idempotente controlado por `SEED_DEMO=true` (perfil Professor, usuário professor, 6 salas, 8 reservas relativas à data atual). Documentar `SEED_DEMO` em `apps/backend/.env.example`. **Teste:** `should not duplicate demo data when run twice`.
+- [x] 7.3 Atualizar o `README.md` com uma seção curta "Sistema de Reserva de Salas": o que faz, como rodar, usuários de demonstração.
+- [x] 7.4 **Checkpoint final:** `pnpm test`, `pnpm build` e `pnpm lint` na raiz, todos sem erros.
 
 **Verificação pelo usuário:**
 1. Apagar o arquivo `database.sqlite`, rodar com `SEED_DEMO=true` e entrar como admin: salas e reservas de exemplo aparecem.

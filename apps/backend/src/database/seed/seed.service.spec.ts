@@ -8,6 +8,8 @@ import { Perfil } from '../../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../../perfis/entities/funcionalidade-acao.entity';
 import { Categoria } from '../../categorias/entities/categoria.entity';
+import { Sala } from '../../salas/entities/sala.entity';
+import { Reserva } from '../../reservas/entities/reserva.entity';
 import { TransactionRunner } from '../../common/crud/transaction-runner';
 import { PermissionsService } from '../../auth/permissions/permissions.service';
 import { RolesCatalog } from '../../auth/permissions/roles-catalog';
@@ -30,7 +32,15 @@ describe('SeedService', () => {
     dataSource = new DataSource({
       type: 'sqlite',
       database: ':memory:',
-      entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao, Categoria],
+      entities: [
+        User,
+        Perfil,
+        Funcionalidade,
+        FuncionalidadeAcao,
+        Categoria,
+        Sala,
+        Reserva,
+      ],
       migrations: [join(__dirname, '..', 'migrations', '*{.ts,.js}')],
       synchronize: false,
       migrationsRun: true,
@@ -331,5 +341,103 @@ describe('SeedService', () => {
     });
 
     expect(adminUser).toBeDefined();
+  });
+
+  describe('Demo Seed (SEED_DEMO=true)', () => {
+    beforeEach(() => {
+      RolesCatalog.register('salas:read');
+      RolesCatalog.register('reservas:read');
+      RolesCatalog.register('reservas:create');
+      RolesCatalog.register('reservas:update');
+    });
+
+    it('should not create demo data when SEED_DEMO is not true', async () => {
+      const service = createService({ SEED_DEMO: 'false' });
+      await service.seed();
+
+      expect(await dataSource.getRepository(Sala).count()).toBe(0);
+      expect(await dataSource.getRepository(Reserva).count()).toBe(0);
+      expect(
+        await dataSource
+          .getRepository(User)
+          .findOne({ where: { email: 'professor@ueg.br' } }),
+      ).toBeNull();
+    });
+
+    it('should create Professor perfil, professor user, 6 salas and 8 relative reservas including one in progress when SEED_DEMO=true', async () => {
+      const refDate = new Date(2026, 11, 15, 14, 15, 0); // 14:15 -> slot 14:00-15:00
+      const service = createService({ SEED_DEMO: 'true' });
+      await service.seed(refDate);
+
+      const perfilRepo = dataSource.getRepository(Perfil);
+      const profPerfil = await perfilRepo.findOne({
+        where: { nome: 'Professor' },
+        relations: ['acoes', 'acoes.funcionalidade'],
+      });
+      expect(profPerfil).toBeDefined();
+      expect(profPerfil?.roles.sort()).toEqual(
+        [
+          'reservas:create',
+          'reservas:read',
+          'reservas:update',
+          'salas:read',
+        ].sort(),
+      );
+
+      const userRepo = dataSource.getRepository(User);
+      const profUser = await userRepo.findOne({
+        where: { email: 'professor@ueg.br' },
+        relations: ['perfis'],
+        select: ['id', 'email', 'nome', 'senha', 'ativo'],
+      });
+      expect(profUser).toBeDefined();
+      expect(profUser?.nome).toBe('Prof. Ana Souza');
+      expect(profUser?.ativo).toBe(true);
+      expect(profUser?.perfis.map((p) => p.nome)).toContain('Professor');
+      expect(await bcrypt.compare('prof123', profUser!.senha)).toBe(true);
+
+      const salas = await dataSource.getRepository(Sala).find();
+      expect(salas).toHaveLength(6);
+
+      const reservas = await dataSource.getRepository(Reserva).find();
+      expect(reservas).toHaveLength(8);
+
+      const hojeReservas = reservas.filter((r) => r.data === '2026-12-15');
+      expect(hojeReservas.length).toBeGreaterThanOrEqual(3);
+
+      const emAndamento = hojeReservas.find(
+        (r) =>
+          r.status === 'Confirmada' &&
+          r.horaInicio <= '14:15' &&
+          '14:15' < r.horaFim,
+      );
+      expect(emAndamento).toBeDefined();
+      expect(emAndamento?.horaInicio).toBe('14:00');
+      expect(emAndamento?.horaFim).toBe('15:00');
+
+      const canceladas = reservas.filter((r) => r.status === 'Cancelada');
+      expect(canceladas.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('should not duplicate demo data when run twice', async () => {
+      const refDate = new Date(2026, 11, 15, 10, 10, 0);
+      const service = createService({ SEED_DEMO: 'true' });
+
+      await service.seed(refDate);
+      await service.seed(refDate);
+
+      expect(
+        await dataSource
+          .getRepository(Perfil)
+          .count({ where: { nome: 'Professor' } }),
+      ).toBe(1);
+      expect(
+        await dataSource
+          .getRepository(User)
+          .count({ where: { email: 'professor@ueg.br' } }),
+      ).toBe(1);
+      expect(await dataSource.getRepository(Sala).count()).toBe(6);
+      expect(await dataSource.getRepository(Reserva).count()).toBe(8);
+    });
   });
 });

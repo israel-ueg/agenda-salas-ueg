@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { AuthService } from '../../auth/auth.service';
 import { AppSidebarComponent } from './app-sidebar.component';
-import { SidebarMenuItem } from './sidebar-menu.config';
+import { SidebarMenuItem, SIDEBAR_MENU_ITEMS } from './sidebar-menu.config';
 
 @Component({ standalone: true, template: '<p>Dummy</p>' })
 class DummyRouteComponent {}
@@ -191,5 +191,27 @@ describe('AppSidebarComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 180));
     fixture.detectChanges();
     expect(host.querySelector('[data-testid="sidebar-flyout-catalogo"]')).toBeNull();
+  });
+
+  it('should render Espacos group (Reservas and Salas) and omit Catalogo in final SIDEBAR_MENU_ITEMS', () => {
+    grantedRoles = new Set(['salas:read', 'reservas:read']);
+    fixture.componentRef.setInput('menuItems', SIDEBAR_MENU_ITEMS);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Início');
+    expect(host.textContent).toContain('Espaços');
+    expect(host.textContent).not.toContain('Catálogo');
+    expect(host.textContent).not.toContain('Administração');
+
+    const espacosBtn = host.querySelector(
+      '[data-testid="sidebar-group-espacos"]',
+    ) as HTMLButtonElement;
+    expect(espacosBtn).toBeTruthy();
+    espacosBtn.click();
+    fixture.detectChanges();
+
+    expect(host.textContent).toContain('Reservas');
+    expect(host.textContent).toContain('Salas');
   });
 });
