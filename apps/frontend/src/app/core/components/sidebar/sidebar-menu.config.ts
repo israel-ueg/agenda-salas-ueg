@@ -38,6 +38,14 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
     exact: true,
   },
   {
+    id: 'reservas',
+    label: 'Reservas',
+    icon: 'layers',
+    route: '/reservas',
+    exact: true,
+    roles: ['reservas:read'],
+  },
+  {
     id: 'salas',
     label: 'Salas',
     icon: 'layers',

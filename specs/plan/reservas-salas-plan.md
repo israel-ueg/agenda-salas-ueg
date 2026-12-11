@@ -112,11 +112,11 @@
 
 > **Contexto:** Seção 7.2 da spec; `pages/filmes/*`; `generic-crud-page.component.ts` (tipos de coluna, `formatter` e `initialSorts`).
 
-- [ ] 5.1 `pages/reservas/reservas.service.ts`.
-- [ ] 5.2 Adicionar propriedade opcional `initialSorts?: CrudSortItem[]` em `CrudPageConfig` (`generic-crud-page.component.ts`) e repassar para `CrudTableDataSource` sem alterar o comportamento das demais páginas, com teste cobrindo a nova opção em `generic-crud-page.component.spec.ts`.
-- [ ] 5.3 `pages/reservas/reservas-page.component.*` com as colunas da Seção 7.2 (data formatada `dd/MM/yyyy` via `formatter` de texto sem conversão de fuso, horário combinado, sala, badges de finalidade e status, e `initialSorts` padrão por `data` e `horaInicio` crescentes) e **teste** do componente.
-- [ ] 5.4 Rota `/reservas` com `roleGuard('reservas:read')` e item temporário na sidebar.
-- [ ] 5.5 **Checkpoint:** `pnpm --filter frontend test` e `pnpm --filter frontend build`.
+- [x] 5.1 `pages/reservas/reservas.service.ts`.
+- [x] 5.2 Adicionar propriedade opcional `initialSorts?: CrudSortItem[]` em `CrudPageConfig` (`generic-crud-page.component.ts`) e repassar para `CrudTableDataSource` sem alterar o comportamento das demais páginas, com teste cobrindo a nova opção em `generic-crud-page.component.spec.ts`.
+- [x] 5.3 `pages/reservas/reservas-page.component.*` com as colunas da Seção 7.2 (data formatada `dd/MM/yyyy` via `formatter` de texto sem conversão de fuso, horário combinado, sala, badges de finalidade e status, e `initialSorts` padrão por `data` e `horaInicio` crescentes) e **teste** do componente.
+- [x] 5.4 Rota `/reservas` com `roleGuard('reservas:read')` e item temporário na sidebar.
+- [x] 5.5 **Checkpoint:** `pnpm --filter frontend test` e `pnpm --filter frontend build`.
 
 **Verificação pelo usuário (a demonstração principal):**
 1. Reservar a Sala 101 para amanhã, 08:00–10:00. Deve funcionar.

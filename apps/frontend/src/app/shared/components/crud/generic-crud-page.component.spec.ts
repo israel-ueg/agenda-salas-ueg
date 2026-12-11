@@ -409,5 +409,30 @@ describe('GenericCrudPageComponent', () => {
       }),
     );
   });
+
+  it('should pass optional initialSorts to CrudTableDataSource without affecting default pages', () => {
+    fixture.componentRef.setInput('config', pageConfig);
+    fixture.detectChanges();
+
+    expect(crudServiceMock.findAll).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sorts: [] }),
+    );
+
+    const fixtureWithSort = TestBed.createComponent(
+      GenericCrudPageComponent<MockCategoria>,
+    );
+    const configWithSort: CrudPageConfig<MockCategoria> = {
+      ...pageConfig,
+      initialSorts: [{ field: 'nome', direction: 'ASC' }],
+    };
+    fixtureWithSort.componentRef.setInput('config', configWithSort);
+    fixtureWithSort.detectChanges();
+
+    expect(crudServiceMock.findAll).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sorts: [{ field: 'nome', direction: 'ASC' }],
+      }),
+    );
+  });
 });
 

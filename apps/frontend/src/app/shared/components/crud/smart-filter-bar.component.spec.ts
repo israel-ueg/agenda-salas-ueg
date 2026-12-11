@@ -319,5 +319,46 @@ describe('SmartFilterBarComponent', () => {
     expect(filterChangeSpy).toHaveBeenCalledWith([]);
     expect(nomeInput.value).toBe('');
   });
+
+  it('should render quick filter input for date controlType and emit exact YYYY-MM-DD value on search', () => {
+    const dateConfig: SearchFilterConfigDto = {
+      resource: 'reservas',
+      fields: [
+        {
+          field: 'data',
+          label: 'Data',
+          type: 'string',
+          controlType: 'date',
+          operators: ['eq', 'gte', 'lte', 'between'],
+          defaultOperator: 'eq',
+          quickFilter: true,
+        },
+      ],
+    };
+
+    initWithConfig(dateConfig);
+    const host = fixture.nativeElement as HTMLElement;
+    const filterChangeSpy = vi.fn();
+    component.filterChange.subscribe(filterChangeSpy);
+
+    const dateInput = host.querySelector(
+      '[data-testid="quick-filter-data"]',
+    ) as HTMLInputElement;
+    expect(dateInput).not.toBeNull();
+    expect(dateInput.type).toBe('date');
+
+    dateInput.value = '2026-12-15';
+    dateInput.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const searchBtn = host.querySelector(
+      '[data-testid="smart-filter-search"]',
+    ) as HTMLButtonElement;
+    searchBtn.click();
+
+    expect(filterChangeSpy).toHaveBeenCalledWith([
+      { field: 'data', operator: 'eq', value: '2026-12-15' },
+    ]);
+  });
 });
 

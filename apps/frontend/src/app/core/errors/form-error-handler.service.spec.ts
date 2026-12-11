@@ -131,5 +131,66 @@ describe('FormErrorHandlerService', () => {
       'Não é possível inativar ou remover o único administrador ativo do sistema',
     );
   });
+
+  it('should map reservation business errors to their target form fields preserving the server message', () => {
+    const form = new FormGroup({
+      data: new FormControl('2026-12-10'),
+      horaInicio: new FormControl('09:00'),
+      horaFim: new FormControl('11:00'),
+      quantidadePessoas: new FormControl(50),
+    });
+
+    const cases: Array<{
+      code: string;
+      status: number;
+      field: string;
+      message: string;
+    }> = [
+      {
+        code: 'RESERVA_CONFLITO_HORARIO',
+        status: 409,
+        field: 'horaInicio',
+        message:
+          'Esta sala já está reservada neste horário (08:00–10:00 por Prof. Ana Souza)',
+      },
+      {
+        code: 'RESERVA_DATA_PASSADA',
+        status: 400,
+        field: 'data',
+        message: 'Não é possível reservar uma data ou horário que já passou',
+      },
+      {
+        code: 'RESERVA_CAPACIDADE_EXCEDIDA',
+        status: 400,
+        field: 'quantidadePessoas',
+        message: 'A quantidade de pessoas excede a capacidade da sala (30 lugares)',
+      },
+      {
+        code: 'RESERVA_HORARIO_INVALIDO',
+        status: 400,
+        field: 'horaFim',
+        message: 'O horário de término deve ser posterior ao horário de início',
+      },
+    ];
+
+    for (const item of cases) {
+      const err = new HttpErrorResponse({
+        status: item.status,
+        error: {
+          statusCode: item.status,
+          error: item.code,
+          message: item.message,
+          details: [{ field: item.field, message: item.message }],
+        },
+      });
+
+      const outcome = service.applyToForm(form, err);
+      expect(outcome.level).toBe('field');
+      expect(outcome.bannerMessage).toBeNull();
+      expect(form.get(item.field)?.errors).toEqual({
+        serverError: item.message,
+      });
+    }
+  });
 });
 

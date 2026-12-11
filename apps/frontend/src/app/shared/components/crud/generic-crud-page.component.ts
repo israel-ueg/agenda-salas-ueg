@@ -12,6 +12,7 @@ import { CrudResourceMetaDto } from '@repo/utils';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   CrudFilterItem,
+  CrudSortItem,
   GenericCrudService,
 } from '../../../core/crud/generic-crud.service';
 import { FormErrorHandlerService } from '../../../core/errors/form-error-handler.service';
@@ -55,6 +56,7 @@ export interface CrudPageConfig<
   canEditRow?: (row: E) => boolean;
   canDeleteRow?: (row: E) => boolean;
   disabledRowTooltip?: string;
+  initialSorts?: CrudSortItem[];
 }
 
 @Component({
@@ -156,6 +158,7 @@ export class GenericCrudPageComponent<
       service: cfg.service,
       columns: cfg.columns,
       actions: standardActions,
+      initialSorts: cfg.initialSorts,
     });
 
     this.dataSource.set(ds);

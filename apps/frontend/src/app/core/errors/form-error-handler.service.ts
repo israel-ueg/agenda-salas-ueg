@@ -31,6 +31,12 @@ const FIELD_CODE_FALLBACK_MAP: Record<string, string> = {
   PERFIL_ROLE_INVALID: 'roles',
   FILME_TITULO_ANO_EXISTS: 'titulo',
   FILME_CATEGORIA_INVALID: 'categoriaIds',
+  SALA_NOME_EXISTS: 'nome',
+  SALA_COM_RESERVAS_FUTURAS: 'ativo',
+  RESERVA_HORARIO_INVALIDO: 'horaFim',
+  RESERVA_DATA_PASSADA: 'data',
+  RESERVA_CONFLITO_HORARIO: 'horaInicio',
+  RESERVA_CAPACIDADE_EXCEDIDA: 'quantidadePessoas',
 };
 
 @Injectable({
