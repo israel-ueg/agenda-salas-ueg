@@ -9,6 +9,7 @@ import { UsersListComponent } from './pages/admin/users-list.component';
 import { CategoriasPageComponent } from './pages/categorias/categorias-page.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
 import { FilmesPageComponent } from './pages/filmes/filmes-page.component';
+import { SalasPageComponent } from './pages/salas/salas-page.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { authGuard, roleGuard } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
@@ -43,6 +44,11 @@ export const routes: Routes = [
     path: 'filmes',
     component: FilmesPageComponent,
     canActivate: [authGuard, roleGuard('filmes:read')],
+  },
+  {
+    path: 'salas',
+    component: SalasPageComponent,
+    canActivate: [authGuard, roleGuard('salas:read')],
   },
   {
     path: 'dashboard',

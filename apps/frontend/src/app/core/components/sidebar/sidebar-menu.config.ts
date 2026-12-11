@@ -38,6 +38,14 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
     exact: true,
   },
   {
+    id: 'salas',
+    label: 'Salas',
+    icon: 'layers',
+    route: '/salas',
+    exact: true,
+    roles: ['salas:read'],
+  },
+  {
     id: 'catalogo',
     label: 'Catálogo',
     icon: 'layers',

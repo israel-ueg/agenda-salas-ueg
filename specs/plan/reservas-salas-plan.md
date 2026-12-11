@@ -66,11 +66,11 @@
 
 > **Contexto:** Seção 7.1 da spec; `apps/frontend/src/app/pages/filmes/*`; `app.routes.ts`; `sidebar-menu.config.ts`.
 
-- [ ] 3.1 `pages/salas/salas.service.ts` (`GenericCrudService<SalaDto>('salas')`).
-- [ ] 3.2 `pages/salas/salas-page.component.ts/.html/.scss` com as colunas da Seção 7.1 e **teste** `salas-page.component.spec.ts` (`should render generic crud page with salas config`).
-- [ ] 3.3 Rota `/salas` com `authGuard` e `roleGuard('salas:read')`.
-- [ ] 3.4 Item temporário "Salas" na sidebar (a reorganização final é na Fase 7).
-- [ ] 3.5 **Checkpoint:** `pnpm --filter frontend test` e `pnpm --filter frontend build`.
+- [x] 3.1 `pages/salas/salas.service.ts` (`GenericCrudService<SalaDto>('salas')`).
+- [x] 3.2 `pages/salas/salas-page.component.ts/.html/.scss` com as colunas da Seção 7.1 e **teste** `salas-page.component.spec.ts` (`should render generic crud page with salas config`).
+- [x] 3.3 Rota `/salas` com `authGuard` e `roleGuard('salas:read')`.
+- [x] 3.4 Item temporário "Salas" na sidebar (a reorganização final é na Fase 7).
+- [x] 3.5 **Checkpoint:** `pnpm --filter frontend test` e `pnpm --filter frontend build`.
 
 **Verificação pelo usuário:** entrar como `admin@ueg.br`, abrir **Salas**, cadastrar "Sala 101 / Bloco A", tentar cadastrar outra "sala 101 / Bloco A" e ver o erro no campo Nome.
 
