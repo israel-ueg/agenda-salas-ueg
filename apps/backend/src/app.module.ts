@@ -15,6 +15,7 @@ import { CategoriasModule } from './categorias/categorias.module';
 import { FilmesModule } from './filmes/filmes.module';
 import { SalasModule } from './salas/salas.module';
 import { ReservasModule } from './reservas/reservas.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
@@ -32,6 +33,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     FilmesModule,
     SalasModule,
     ReservasModule,
+    DashboardModule,
     UsersModule,
     AuthModule,
     MailerModule,

@@ -132,14 +132,14 @@
 
 > **Contexto:** Seções 6 e 7.3 da spec; `pages/dashboard/dashboard.component.ts`; componentes `ui-card`, `ui-badge`, `ui-button`.
 
-- [ ] 6.1 Backend: `dashboard/dashboard.service.ts`, `dashboard.controller.ts` (`GET /dashboard/resumo`, `JwtAuthGuard` + `@Operation('reservas:read')`) e `dashboard.module.ts`.
-- [ ] 6.2 **Testes** `dashboard.service.spec.ts`:
+- [x] 6.1 Backend: `dashboard/dashboard.service.ts`, `dashboard.controller.ts` (`GET /dashboard/resumo`, `JwtAuthGuard` + `@Operation('reservas:read')`) e `dashboard.module.ts`.
+- [x] 6.2 **Testes** `dashboard.service.spec.ts`:
   - `should count active salas`
   - `should list only confirmed reservas of today ordered by horaInicio`
   - `should count salas free right now`
   - `should return the top 5 most reserved salas of the current month`
-- [ ] 6.3 Frontend: `core/dashboard/dashboard.service.ts` (HTTP) e novo `DashboardComponent` com Signals, cartões, agenda do dia, ranking com barras e estados de loading/erro/vazio. **Teste** do componente.
-- [ ] 6.4 **Checkpoint:** `pnpm test` e `pnpm build` na raiz.
+- [x] 6.3 Frontend: `core/dashboard/dashboard.service.ts` (HTTP) e novo `DashboardComponent` com Signals, cartões, agenda do dia, ranking com barras e estados de loading/erro/vazio. **Teste** do componente.
+- [x] 6.4 **Checkpoint:** `pnpm test` e `pnpm build` na raiz.
 
 **Verificação pelo usuário:** a tela inicial mostra os números e a agenda de hoje batendo com as reservas cadastradas.
 

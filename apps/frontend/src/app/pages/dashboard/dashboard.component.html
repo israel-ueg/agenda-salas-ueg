@@ -1,0 +1,195 @@
+<div class="p-6 max-w-7xl mx-auto flex flex-col gap-6">
+  <!-- Cabeçalho de boas-vindas -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border border-border bg-card rounded-2xl p-6 shadow-xs">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+        Olá, <span class="text-primary">{{ authService.currentUser()?.nome || 'Usuário' }}</span>!
+      </h1>
+      <p class="text-sm text-muted-foreground">
+        @if (dataFormatada(); as dataRef) {
+          Acompanhe a ocupação das salas e a agenda do dia ({{ dataRef }}).
+        } @else {
+          Acompanhe a ocupação das salas e a agenda de reservas da unidade.
+        }
+      </p>
+    </div>
+
+    @if (canReadReservas()) {
+      <a
+        ui-button
+        variant="default"
+        routerLink="/reservas"
+        data-testid="dashboard-nova-reserva"
+      >
+        Nova reserva
+      </a>
+    }
+  </div>
+
+  @if (!canReadReservas()) {
+    <ui-card>
+      <ui-card-content class="pt-6">
+        <p class="text-sm text-muted-foreground">
+          Seu usuário ainda não possui permissão para visualizar a agenda de reservas e salas. Solicite liberação à coordenação.
+        </p>
+      </ui-card-content>
+    </ui-card>
+  } @else if (loading()) {
+    <!-- Estado de carregamento -->
+    <div data-testid="dashboard-loading" class="grid gap-4 md:grid-cols-3">
+      @for (item of [1, 2, 3]; track item) {
+        <ui-card>
+          <ui-card-content class="pt-6 flex flex-col gap-3">
+            <div class="h-4 w-28 rounded bg-muted animate-pulse"></div>
+            <div class="h-8 w-16 rounded bg-muted animate-pulse"></div>
+          </ui-card-content>
+        </ui-card>
+      }
+    </div>
+  } @else if (error(); as errorMsg) {
+    <!-- Estado de erro -->
+    <ui-card data-testid="dashboard-error">
+      <ui-card-content class="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <p class="text-sm font-semibold text-destructive">Erro ao carregar painel</p>
+          <p class="text-sm text-muted-foreground">{{ errorMsg }}</p>
+        </div>
+        <button
+          type="button"
+          ui-button
+          variant="outline"
+          size="sm"
+          data-testid="dashboard-retry"
+          (click)="carregarResumo()"
+        >
+          Tentar novamente
+        </button>
+      </ui-card-content>
+    </ui-card>
+  } @else if (resumo(); as dados) {
+    <!-- Cartões numéricos -->
+    <div class="grid gap-4 md:grid-cols-3">
+      <ui-card>
+        <ui-card-header class="pb-2">
+          <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Reservas hoje
+          </p>
+          <ui-card-title class="text-3xl font-bold text-foreground">
+            {{ dados.totalReservasHoje }}
+          </ui-card-title>
+        </ui-card-header>
+        <ui-card-content>
+          <p class="text-xs text-muted-foreground">
+            Reservas confirmadas para o dia de hoje
+          </p>
+        </ui-card-content>
+      </ui-card>
+
+      <ui-card>
+        <ui-card-header class="pb-2">
+          <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Salas livres agora
+          </p>
+          <ui-card-title class="text-3xl font-bold text-primary">
+            {{ dados.salasLivresAgora }}
+          </ui-card-title>
+        </ui-card-header>
+        <ui-card-content>
+          <p class="text-xs text-muted-foreground">
+            Espaços ativos sem ocupação neste horário
+          </p>
+        </ui-card-content>
+      </ui-card>
+
+      <ui-card>
+        <ui-card-header class="pb-2">
+          <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Salas ativas
+          </p>
+          <ui-card-title class="text-3xl font-bold text-foreground">
+            {{ dados.totalSalasAtivas }}
+          </ui-card-title>
+        </ui-card-header>
+        <ui-card-content>
+          <p class="text-xs text-muted-foreground">
+            Salas e laboratórios disponíveis para reserva
+          </p>
+        </ui-card-content>
+      </ui-card>
+    </div>
+
+    <!-- Agenda de hoje e Ranking do mês -->
+    <div class="grid gap-6 lg:grid-cols-3">
+      <ui-card class="lg:col-span-2">
+        <ui-card-header>
+          <ui-card-title>Agenda de hoje</ui-card-title>
+        </ui-card-header>
+        <ui-card-content>
+          @if (dados.agendaHoje.length === 0) {
+            <div class="py-8 text-center text-sm text-muted-foreground border border-dashed border-border rounded-xl">
+              Nenhuma reserva para hoje
+            </div>
+          } @else {
+            <ul class="divide-y divide-border">
+              @for (item of dados.agendaHoje; track item.reservaId) {
+                <li class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex flex-col gap-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-semibold text-primary tabular-nums">
+                        {{ item.horaInicio }} – {{ item.horaFim }}
+                      </span>
+                      <span class="text-sm font-semibold text-foreground">
+                        {{ item.salaNome }}
+                      </span>
+                      <ui-badge variant="outline">{{ item.finalidade }}</ui-badge>
+                    </div>
+                    <p class="text-sm text-foreground truncate">
+                      {{ item.descricao }}
+                    </p>
+                  </div>
+                  <span class="text-xs text-muted-foreground shrink-0">
+                    {{ item.solicitanteNome }}
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </ui-card-content>
+      </ui-card>
+
+      <ui-card>
+        <ui-card-header>
+          <ui-card-title>Salas mais reservadas no mês</ui-card-title>
+        </ui-card-header>
+        <ui-card-content>
+          @if (dados.salasMaisReservadasMes.length === 0) {
+            <div class="py-8 text-center text-sm text-muted-foreground border border-dashed border-border rounded-xl">
+              Nenhuma reserva registrada neste mês
+            </div>
+          } @else {
+            <div class="flex flex-col gap-4">
+              @for (sala of dados.salasMaisReservadasMes; track sala.salaId) {
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between text-sm">
+                    <span class="font-medium text-foreground truncate pr-2">
+                      {{ sala.salaNome }}
+                    </span>
+                    <span class="text-xs text-muted-foreground shrink-0 tabular-nums">
+                      {{ sala.totalReservas }} {{ sala.totalReservas === 1 ? 'reserva' : 'reservas' }}
+                    </span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-full bg-muted overflow-hidden">
+                    <div
+                      class="h-full rounded-full bg-primary transition-all duration-300"
+                      [style.width.%]="calcularPorcentagemBarra(sala.totalReservas)"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </ui-card-content>
+      </ui-card>
+    </div>
+  }
+</div>
