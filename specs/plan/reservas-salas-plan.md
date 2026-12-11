@@ -80,12 +80,12 @@
 
 > **Contexto:** Seções 2, 4.2 e 5.2 da spec; `filmes/filmes.service.ts`; `common/crud/crud.types.ts` (`CrudContext`); `auth/permissions/permissions.module.ts` (registro de role transversal).
 
-- [ ] 4.1 Entidade `reservas/entities/reserva.entity.ts` com `@ManyToOne(() => Sala)` + `@JoinColumn({ name: 'salaId' })` e coluna `salaId`. Registrar em `data-source.ts`.
-- [ ] 4.2 Migration `database/migrations/1793500000000-CreateReservas.ts` com FK para `salas`, índice `(salaId, data)` e `down`.
-- [ ] 4.3 DTOs `reservas/dto/reserva.dto.ts`. `solicitanteId` e `solicitanteNome` **não** entram no DTO. `salaId` usa `optionsEndpoint: '/salas'`; horários usam `optionsStatic` de `HORARIOS_RESERVA`; `data` valida formato `YYYY-MM-DD`.
-- [ ] 4.4 `reservas/reserva.config.ts` com `relations: ['sala']`, filtros (`data` com `type: 'string'` e `controlType: 'date'` rápido para manter comparação exata em `YYYY-MM-DD` sem conversão UTC, `salaId` `select` rápido com `/salas`, `status` `select` rápido, `finalidade` `select` avançado) e `sortable` incluindo `data` e `horaInicio`.
-- [ ] 4.5 Registrar `RESERVAS_GERENCIAR_TODAS_ROLE` no `RolesCatalog`.
-- [ ] 4.6 **Testes** em `reservas/reservas.service.spec.ts`:
+- [x] 4.1 Entidade `reservas/entities/reserva.entity.ts` com `@ManyToOne(() => Sala)` + `@JoinColumn({ name: 'salaId' })` e coluna `salaId`. Registrar em `data-source.ts`.
+- [x] 4.2 Migration `database/migrations/1793500000000-CreateReservas.ts` com FK para `salas`, índice `(salaId, data)` e `down`.
+- [x] 4.3 DTOs `reservas/dto/reserva.dto.ts`. `solicitanteId` e `solicitanteNome` **não** entram no DTO. `salaId` usa `optionsEndpoint: '/salas'`; horários usam `optionsStatic` de `HORARIOS_RESERVA`; `data` valida formato `YYYY-MM-DD`.
+- [x] 4.4 `reservas/reserva.config.ts` com `relations: ['sala']`, filtros (`data` com `type: 'string'` e `controlType: 'date'` rápido para manter comparação exata em `YYYY-MM-DD` sem conversão UTC, `salaId` `select` rápido com `/salas`, `status` `select` rápido, `finalidade` `select` avançado) e `sortable` incluindo `data` e `horaInicio`.
+- [x] 4.5 Registrar `RESERVAS_GERENCIAR_TODAS_ROLE` no `RolesCatalog`.
+- [x] 4.6 **Testes** em `reservas/reservas.service.spec.ts`:
   - `should fill solicitanteId and solicitanteNome from the authenticated user on create`
   - `should default status to Confirmada`
   - `should throw RESERVA_HORARIO_INVALIDO when horaFim is not after horaInicio`
@@ -99,10 +99,10 @@
   - `should throw RESERVA_CAPACIDADE_EXCEDIDA when quantidadePessoas exceeds sala capacidade`
   - `should throw RESERVA_SEM_PERMISSAO when a user updates someone else's reserva without reservas:gerenciar-todas`
   - `should allow a user with reservas:gerenciar-todas to update any reserva`
-- [ ] 4.7 `ReservasService` com hooks/validadores nomeados: `prepararDadosCreate`, `validarHorarioValido`, `validarDataNaoPassada`, `validarConflitoHorario`, `validarCapacidadeSala`, `validarDonoReserva` (separar Create/Update onde necessário).
-- [ ] 4.8 `ReservasController` (factory) e `ReservasModule`; registrar no `AppModule`.
-- [ ] 4.9 Completar os testes de RN-S2 em `SalasService`, se tiverem sido adiados na Fase 2.
-- [ ] 4.10 **Checkpoint:** `pnpm --filter backend test` e `pnpm --filter backend build`.
+- [x] 4.7 `ReservasService` com hooks/validadores nomeados: `prepararDadosCreate`, `validarHorarioValido`, `validarDataNaoPassada`, `validarConflitoHorario`, `validarCapacidadeSala`, `validarDonoReserva` (separar Create/Update onde necessário).
+- [x] 4.8 `ReservasController` (factory) e `ReservasModule`; registrar no `AppModule`.
+- [x] 4.9 Substituir a consulta provisória em `SalasService` (`sqlite_master` + `QueryBuilder` de tabela) por consulta usando a entidade `Reserva` e seu repositório TypeORM, e atualizar os testes de RN-S2 em `salas.service.spec.ts` para usar a entidade `Reserva` real.
+- [x] 4.10 **Checkpoint:** `pnpm --filter backend test` e `pnpm --filter backend build`.
 
 **Verificação pelo usuário:** no Swagger, a seção **reservas** aparece. A lista de testes acima aparece como aprovada no terminal.
 

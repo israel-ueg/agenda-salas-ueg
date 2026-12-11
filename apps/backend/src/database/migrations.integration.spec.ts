@@ -7,6 +7,7 @@ import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entit
 import { Categoria } from '../categorias/entities/categoria.entity';
 import { Filme } from '../filmes/entities/filme.entity';
 import { Sala } from '../salas/entities/sala.entity';
+import { Reserva } from '../reservas/entities/reserva.entity';
 
 describe('Database Migrations Integration', () => {
   let dataSource: DataSource;
@@ -23,6 +24,7 @@ describe('Database Migrations Integration', () => {
         Categoria,
         Filme,
         Sala,
+        Reserva,
       ],
       migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
       synchronize: false,
@@ -40,7 +42,7 @@ describe('Database Migrations Integration', () => {
 
   it('should apply all migrations on an empty in-memory database', async () => {
     const executedMigrations = await dataSource.runMigrations();
-    expect(executedMigrations.length).toBe(4);
+    expect(executedMigrations.length).toBe(5);
     expect(executedMigrations[0].name).toContain('InitialSchema');
     expect(executedMigrations[1].name).toContain(
       'CreateFuncionalidadesAndAcoes',
@@ -49,6 +51,7 @@ describe('Database Migrations Integration', () => {
       'CreateFilmesAndFilmesCategorias',
     );
     expect(executedMigrations[3].name).toContain('CreateSalas');
+    expect(executedMigrations[4].name).toContain('CreateReservas');
   });
 
   it('should create tables users, perfis, users_perfis, categorias, funcionalidades, funcionalidades_acoes, perfis_funcionalidades_acoes, filmes and filmes_categorias', async () => {
@@ -66,6 +69,7 @@ describe('Database Migrations Integration', () => {
       'filmes',
       'filmes_categorias',
       'salas',
+      'reservas',
     ];
     for (const table of tables) {
       const tableExists = await queryRunner.hasTable(table);
@@ -80,6 +84,7 @@ describe('Database Migrations Integration', () => {
       'funcionalidades_acoes',
       'filmes',
       'salas',
+      'reservas',
     ]) {
       const columns = await queryRunner.getTable(table);
       expect(columns?.findColumnByName('id')).toBeDefined();
@@ -114,6 +119,7 @@ describe('Database Migrations Integration', () => {
 
   it('should revert all migrations cleanly', async () => {
     await dataSource.runMigrations();
+    await dataSource.undoLastMigration(); // Undo CreateReservas
     await dataSource.undoLastMigration(); // Undo CreateSalas
     await dataSource.undoLastMigration(); // Undo CreateFilmesAndFilmesCategorias
     await dataSource.undoLastMigration(); // Undo CreateFuncionalidadesAndAcoes
@@ -131,6 +137,7 @@ describe('Database Migrations Integration', () => {
       'filmes',
       'filmes_categorias',
       'salas',
+      'reservas',
     ];
     for (const table of tables) {
       const tableExists = await queryRunner.hasTable(table);

@@ -7,6 +7,7 @@ import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entit
 import { Categoria } from '../categorias/entities/categoria.entity';
 import { Filme } from '../filmes/entities/filme.entity';
 import { Sala } from '../salas/entities/sala.entity';
+import { Reserva } from '../reservas/entities/reserva.entity';
 
 export const dataSourceOptions: DataSourceOptions = {
   type: 'sqlite',
@@ -19,6 +20,7 @@ export const dataSourceOptions: DataSourceOptions = {
     Categoria,
     Filme,
     Sala,
+    Reserva,
   ],
   migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
   synchronize: false,

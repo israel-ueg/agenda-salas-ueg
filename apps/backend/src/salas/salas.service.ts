@@ -1,9 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { EntityManager, Not, Raw } from 'typeorm';
+import { EntityManager, MoreThanOrEqual, Not, Raw } from 'typeorm';
 import { ERROR_CODES } from '@repo/utils';
 import { CrudService, CrudDeps } from '../common/crud/crud.service';
 import { CrudContext } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
+import { Reserva } from '../reservas/entities/reserva.entity';
 import { Sala } from './entities/sala.entity';
 import { CreateSalaDto, UpdateSalaDto } from './dto/sala.dto';
 import { salaCrudConfig } from './sala.config';
@@ -162,29 +163,13 @@ export class SalasService extends CrudService<
     salaId: string,
     hoje: string,
   ): Promise<number> {
-    const tables = await manager
-      .createQueryBuilder()
-      .select('sm.name', 'name')
-      .from('sqlite_master', 'sm')
-      .where('sm.type = :type', { type: 'table' })
-      .andWhere('sm.name = :tableName', { tableName: 'reservas' })
-      .getRawMany<{ name: string }>();
-
-    if (tables.length === 0) {
-      return 0;
-    }
-
-    const row = await manager
-      .createQueryBuilder()
-      .select('COUNT(*)', 'total')
-      .from('reservas', 'r')
-      .where('r.salaId = :salaId', { salaId })
-      .andWhere('r.status = :status', { status: 'Confirmada' })
-      .andWhere('r.data >= :hoje', { hoje })
-      .andWhere('r.deletedAt IS NULL')
-      .getRawOne<{ total: number | string }>();
-
-    return Number(row?.total ?? 0);
+    return manager.getRepository(Reserva).count({
+      where: {
+        salaId,
+        status: 'Confirmada',
+        data: MoreThanOrEqual(hoje),
+      },
+    });
   }
 
   private obterDataLocalHoje(): string {

@@ -2,6 +2,7 @@ import { DataSource } from 'typeorm';
 import { ERROR_CODES } from '@repo/utils';
 import { SalasService } from './salas.service';
 import { Sala } from './entities/sala.entity';
+import { Reserva } from '../reservas/entities/reserva.entity';
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { MaskService } from '../common/crud/masking/mask.service';
 import { AuthenticatedUser } from '../common/crud/crud.types';
@@ -58,43 +59,12 @@ describe('SalasService', () => {
     nome: 'Admin',
   };
 
-  async function ensureReservasTable(): Promise<void> {
-    await dataSource.query(`
-      CREATE TABLE IF NOT EXISTS "reservas" (
-        "id" varchar PRIMARY KEY NOT NULL,
-        "salaId" varchar(36) NOT NULL,
-        "data" varchar(10) NOT NULL,
-        "status" varchar(20) NOT NULL,
-        "deletedAt" datetime
-      )
-    `);
-  }
-
-  async function insertReservaRow(params: {
-    id: string;
-    salaId: string;
-    data: string;
-    status: string;
-    deletedAt?: string | null;
-  }): Promise<void> {
-    await dataSource.query(
-      `INSERT INTO "reservas" ("id", "salaId", "data", "status", "deletedAt") VALUES (?, ?, ?, ?, ?)`,
-      [
-        params.id,
-        params.salaId,
-        params.data,
-        params.status,
-        params.deletedAt ?? null,
-      ],
-    );
-  }
-
   beforeEach(async () => {
     dataSource = new DataSource({
       type: 'sqlite',
       database: ':memory:',
       synchronize: true,
-      entities: [Sala],
+      entities: [Sala, Reserva],
       logging: false,
     });
     await dataSource.initialize();
@@ -259,13 +229,21 @@ describe('SalasService', () => {
       defaultUser,
     );
 
-    await ensureReservasTable();
-    await insertReservaRow({
-      id: 'res-future-1',
-      salaId: sala.id,
-      data: addDays(1),
-      status: 'Confirmada',
-    });
+    const reservaRepo = dataSource.getRepository(Reserva);
+    await reservaRepo.save(
+      reservaRepo.create({
+        salaId: sala.id,
+        solicitanteId: defaultUser.id,
+        solicitanteNome: defaultUser.nome,
+        data: addDays(1),
+        horaInicio: '08:00',
+        horaFim: '10:00',
+        finalidade: 'Aula prática',
+        descricao: 'Aula no laboratório',
+        quantidadePessoas: 20,
+        status: 'Confirmada',
+      }),
+    );
 
     await expectAsyncBusinessError(
       service.update(
@@ -289,13 +267,21 @@ describe('SalasService', () => {
       defaultUser,
     );
 
-    await ensureReservasTable();
-    await insertReservaRow({
-      id: 'res-future-2',
-      salaId: sala.id,
-      data: addDays(0),
-      status: 'Confirmada',
-    });
+    const reservaRepo = dataSource.getRepository(Reserva);
+    await reservaRepo.save(
+      reservaRepo.create({
+        salaId: sala.id,
+        solicitanteId: defaultUser.id,
+        solicitanteNome: defaultUser.nome,
+        data: addDays(0),
+        horaInicio: '14:00',
+        horaFim: '16:00',
+        finalidade: 'Evento',
+        descricao: 'Palestra acadêmica',
+        quantidadePessoas: 80,
+        status: 'Confirmada',
+      }),
+    );
 
     await expectAsyncBusinessError(
       service.remove(sala.id, sala.version, defaultUser),
@@ -315,26 +301,50 @@ describe('SalasService', () => {
       defaultUser,
     );
 
-    await ensureReservasTable();
-    await insertReservaRow({
-      id: 'res-past',
-      salaId: sala.id,
-      data: addDays(-1),
-      status: 'Confirmada',
-    });
-    await insertReservaRow({
-      id: 'res-cancelled',
-      salaId: sala.id,
-      data: addDays(2),
-      status: 'Cancelada',
-    });
-    await insertReservaRow({
-      id: 'res-deleted',
-      salaId: sala.id,
-      data: addDays(3),
-      status: 'Confirmada',
-      deletedAt: new Date().toISOString(),
-    });
+    const reservaRepo = dataSource.getRepository(Reserva);
+    await reservaRepo.save(
+      reservaRepo.create({
+        salaId: sala.id,
+        solicitanteId: defaultUser.id,
+        solicitanteNome: defaultUser.nome,
+        data: addDays(-1),
+        horaInicio: '08:00',
+        horaFim: '10:00',
+        finalidade: 'Aula',
+        descricao: 'Reserva passada',
+        quantidadePessoas: 25,
+        status: 'Confirmada',
+      }),
+    );
+    await reservaRepo.save(
+      reservaRepo.create({
+        salaId: sala.id,
+        solicitanteId: defaultUser.id,
+        solicitanteNome: defaultUser.nome,
+        data: addDays(2),
+        horaInicio: '10:00',
+        horaFim: '12:00',
+        finalidade: 'Prova',
+        descricao: 'Reserva cancelada',
+        quantidadePessoas: 25,
+        status: 'Cancelada',
+      }),
+    );
+    const toDelete = await reservaRepo.save(
+      reservaRepo.create({
+        salaId: sala.id,
+        solicitanteId: defaultUser.id,
+        solicitanteNome: defaultUser.nome,
+        data: addDays(3),
+        horaInicio: '14:00',
+        horaFim: '16:00',
+        finalidade: 'Reunião',
+        descricao: 'Reserva excluída',
+        quantidadePessoas: 10,
+        status: 'Confirmada',
+      }),
+    );
+    await reservaRepo.softRemove(toDelete);
 
     const updated = await service.update(
       sala.id,
