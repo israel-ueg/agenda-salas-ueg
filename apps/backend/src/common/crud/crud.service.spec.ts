@@ -80,11 +80,7 @@ class TestItemService extends CrudService<
 > {
   constructor(
     deps: CrudDeps,
-    config: CrudConfig<
-      TestItem,
-      CreateTestItemDto,
-      UpdateTestItemDto
-    >,
+    config: CrudConfig<TestItem, CreateTestItemDto, UpdateTestItemDto>,
   ) {
     super(deps, config);
   }
@@ -124,11 +120,7 @@ describe('CrudService', () => {
     nome: 'Tester',
   };
 
-  const config: CrudConfig<
-    TestItem,
-    CreateTestItemDto,
-    UpdateTestItemDto
-  > = {
+  const config: CrudConfig<TestItem, CreateTestItemDto, UpdateTestItemDto> = {
     resource: 'items',
     entity: TestItem,
     createDto: CreateTestItemDtoClass,

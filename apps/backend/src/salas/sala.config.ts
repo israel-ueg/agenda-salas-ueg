@@ -9,14 +9,7 @@ export const salaCrudConfig: CrudConfig<Sala, CreateSalaDto, UpdateSalaDto> = {
   createDto: CreateSalaDto,
   updateDto: UpdateSalaDto,
   deleteMode: 'soft',
-  sortable: [
-    'nome',
-    'tipo',
-    'capacidade',
-    'ativo',
-    'createdAt',
-    'updatedAt',
-  ],
+  sortable: ['nome', 'tipo', 'capacidade', 'ativo', 'createdAt', 'updatedAt'],
   filters: {
     nome: {
       type: 'string',

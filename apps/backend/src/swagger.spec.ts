@@ -85,9 +85,7 @@ describe('Swagger / OpenAPI Configuration', () => {
     const salasDelete = document.paths['/salas/{id}']?.delete;
     expect(salasDelete).toBeDefined();
     expect(
-      salasDelete?.parameters?.some(
-        (p) => 'name' in p && p.name === 'version',
-      ),
+      salasDelete?.parameters?.some((p) => 'name' in p && p.name === 'version'),
     ).toBe(true);
 
     const perfisGet = document.paths['/perfis']?.get;

@@ -20,12 +20,8 @@ export class SalasService extends CrudService<
 
     this.addBeforeHook('create', (ctx) => this.prepararDadosCreate(ctx));
 
-    this.addValidator('create', (ctx) =>
-      this.validarNomeUnicoCreate(ctx),
-    );
-    this.addValidator('update', (ctx) =>
-      this.validarNomeUnicoUpdate(ctx),
-    );
+    this.addValidator('create', (ctx) => this.validarNomeUnicoCreate(ctx));
+    this.addValidator('update', (ctx) => this.validarNomeUnicoUpdate(ctx));
 
     this.addValidator('update', (ctx) =>
       this.validarSalaSemReservasFuturasUpdate(ctx),

@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CleanupFilmesCategoriasAndSalaBloco1794000000000
-  implements MigrationInterface
-{
+export class CleanupFilmesCategoriasAndSalaBloco1794000000000 implements MigrationInterface {
   name = 'CleanupFilmesCategoriasAndSalaBloco1794000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -40,9 +38,7 @@ export class CleanupFilmesCategoriasAndSalaBloco1794000000000
       `DROP INDEX IF EXISTS "IDX_filmes_titulo_ano_ativo"`,
     );
     await queryRunner.query(`DROP TABLE IF EXISTS "filmes"`);
-    await queryRunner.query(
-      `DROP INDEX IF EXISTS "IDX_categorias_nome_ativo"`,
-    );
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_categorias_nome_ativo"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "categorias"`);
 
     // 3. Remover coluna "bloco" e atualizar índice único da tabela "salas"

@@ -10,14 +10,7 @@ import { Reserva } from '../reservas/entities/reserva.entity';
 export const dataSourceOptions: DataSourceOptions = {
   type: 'sqlite',
   database: process.env.DATABASE_NAME || 'database.sqlite',
-  entities: [
-    User,
-    Perfil,
-    Funcionalidade,
-    FuncionalidadeAcao,
-    Sala,
-    Reserva,
-  ],
+  entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao, Sala, Reserva],
   migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
   synchronize: false,
   migrationsRun: true,

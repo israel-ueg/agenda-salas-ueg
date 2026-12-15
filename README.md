@@ -7,7 +7,7 @@ Este repositório implementa o **Sistema de Reserva de Salas e Laboratórios da 
 ## 🏫 Sistema de Reserva de Salas
 
 ### O que o sistema faz
-- **Gestão de Salas e Laboratórios (`/salas`)**: cadastro completo de espaços (nome, bloco, tipo, capacidade, recursos e observações), impedindo nomes duplicados no mesmo bloco e bloqueando inativação ou exclusão de salas que possuam reservas futuras confirmadas.
+- **Gestão de Salas e Laboratórios (`/salas`)**: cadastro completo de espaços (nome, tipo, capacidade, recursos e observações), impedindo nomes duplicados entre salas ativas e bloqueando inativação ou exclusão de salas que possuam reservas futuras confirmadas.
 - **Reserva de Salas (`/reservas`)**: agendamento por data e faixa de horário em blocos de 30 minutos (`07:00` às `23:00`), validando automaticamente conflitos de horário, datas/horários passados, capacidade máxima da sala e permissão de dono da reserva (apenas o autor ou quem possui `reservas:gerenciar-todas` pode alterar ou excluir). Cancelamentos são feitos alterando o status para **Cancelada**, liberando o horário.
 - **Painel Inicial (`/dashboard`)**: mostra os cartões de **Reservas hoje**, **Salas livres agora** e **Salas ativas**, a **Agenda de hoje** e o ranking das **5 salas mais reservadas no mês**.
 
@@ -36,8 +36,6 @@ Este repositório implementa o **Sistema de Reserva de Salas e Laboratórios da 
 | :--- | :--- | :--- | :--- |
 | **Administrador** | `admin@ueg.br` | `admin123` | Acesso total (usuários, perfis, salas e todas as reservas) |
 | **Professor** | `professor@ueg.br` | `prof123` | Consultar salas, listar/criar reservas e alterar apenas suas próprias reservas |
-
-> **Observação sobre o template:** Os módulos `Filmes` e `Categorias` do backend foram mantidos do template do professor porque servem de base para os testes de integração do motor de CRUD.
 
 ---
 

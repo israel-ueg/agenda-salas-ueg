@@ -95,23 +95,13 @@ describe('SeedService', () => {
     expect(
       acoes.map((a) => `${a.funcionalidade.nome}:${a.acao}`).sort(),
     ).toEqual(
-      [
-        'users:read',
-        'users:create',
-        'salas:read',
-        SENSITIVE_DATA_ROLE,
-      ].sort(),
+      ['users:read', 'users:create', 'salas:read', SENSITIVE_DATA_ROLE].sort(),
     );
     expect(adminPerfil).toBeDefined();
     expect(adminPerfil?.sistema).toBe(true);
     expect(adminPerfil?.acoes.length).toBe(4);
     expect(adminPerfil?.roles.sort()).toEqual(
-      [
-        'users:read',
-        'users:create',
-        'salas:read',
-        SENSITIVE_DATA_ROLE,
-      ].sort(),
+      ['users:read', 'users:create', 'salas:read', SENSITIVE_DATA_ROLE].sort(),
     );
   });
 

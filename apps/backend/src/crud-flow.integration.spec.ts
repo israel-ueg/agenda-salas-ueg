@@ -555,9 +555,7 @@ describe('CRUD Flow End-to-End Integration', () => {
     expect(
       meta.updateForm.fields.find((f) => f.name === 'bloco'),
     ).toBeUndefined();
-    expect(
-      meta.createForm.fields.find((f) => f.name === 'nome'),
-    ).toBeDefined();
+    expect(meta.createForm.fields.find((f) => f.name === 'nome')).toBeDefined();
   });
 
   it('14. GET /roles should not expose legacy filmes or categorias functionalities', async () => {
