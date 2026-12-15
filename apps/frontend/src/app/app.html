@@ -16,7 +16,9 @@
   </ui-shell>
 } @else {
   <div class="flex flex-col min-h-screen bg-background transition-colors duration-200">
-    <app-header [showSidebarToggle]="false"></app-header>
+    @if (showPublicHeader()) {
+      <app-header [showSidebarToggle]="false"></app-header>
+    }
     <main class="flex-1 relative flex flex-col">
       <router-outlet></router-outlet>
     </main>

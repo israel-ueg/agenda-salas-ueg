@@ -1,5 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { HeaderComponent } from './core/components/header.component';
 import { AppSidebarComponent } from './core/components/sidebar/app-sidebar.component';
 import { AuthService } from './core/auth/auth.service';
@@ -9,6 +11,7 @@ import { UiLoadingOverlayComponent } from './shared/components/ui/loading-overla
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'ueg_sidebar_collapsed';
 const DESKTOP_BREAKPOINT_PX = 768;
+const AUTH_ROUTES_WITHOUT_HEADER = ['/login', '/register', '/forgot-password'];
 
 @Component({
   selector: 'app-root',
@@ -25,6 +28,22 @@ const DESKTOP_BREAKPOINT_PX = 768;
 })
 export class App {
   readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    {
+      initialValue:
+        typeof window !== 'undefined' ? window.location.pathname : this.router.url,
+    },
+  );
+
+  readonly showPublicHeader = computed(() => {
+    const path = this.currentUrl().split('?')[0].split('#')[0];
+    return !AUTH_ROUTES_WITHOUT_HEADER.includes(path);
+  });
   readonly sidebarCollapsed = signal<boolean>(this.readCollapsedState());
   readonly mobileSidebarOpen = signal<boolean>(false);
 

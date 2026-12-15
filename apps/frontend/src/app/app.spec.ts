@@ -1,9 +1,13 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { App } from './app';
 import { AuthService } from './core/auth/auth.service';
+
+@Component({ selector: 'app-dummy', standalone: true, template: '' })
+class DummyComponent {}
 
 describe('App', () => {
   const mockAuthService = {
@@ -25,7 +29,12 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideRouter([]),
+        provideRouter([
+          { path: 'login', component: DummyComponent },
+          { path: 'register', component: DummyComponent },
+          { path: 'forgot-password', component: DummyComponent },
+          { path: 'access-denied', component: DummyComponent },
+        ]),
         { provide: AuthService, useValue: mockAuthService },
       ],
     }).compileComponents();
@@ -49,5 +58,22 @@ describe('App', () => {
     // Recreating App reads persisted state
     const fixture2 = TestBed.createComponent(App);
     expect(fixture2.componentInstance.sidebarCollapsed()).toBe(true);
+  });
+
+  it('should hide app-header on /login, /register and /forgot-password and show on other public routes', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+
+    for (const route of ['/login', '/register', '/forgot-password']) {
+      await router.navigateByUrl(route);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.showPublicHeader()).toBe(false);
+      expect(fixture.nativeElement.querySelector('app-header')).toBeNull();
+    }
+
+    await router.navigateByUrl('/access-denied');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.showPublicHeader()).toBe(true);
+    expect(fixture.nativeElement.querySelector('app-header')).not.toBeNull();
   });
 });
