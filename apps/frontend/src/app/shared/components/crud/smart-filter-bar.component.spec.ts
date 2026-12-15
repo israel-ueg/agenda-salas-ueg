@@ -360,5 +360,67 @@ describe('SmartFilterBarComponent', () => {
       { field: 'data', operator: 'eq', value: '2026-12-15' },
     ]);
   });
+
+  it('should exclude bloco from quick filters, advanced filters, and adjust remaining grid columns', () => {
+    const salasConfig: SearchFilterConfigDto = {
+      resource: 'salas',
+      fields: [
+        {
+          field: 'nome',
+          label: 'Nome',
+          type: 'string',
+          controlType: 'text',
+          operators: ['eq', 'like'],
+          defaultOperator: 'like',
+          quickFilter: true,
+        },
+        {
+          field: 'bloco',
+          label: 'Bloco',
+          type: 'string',
+          controlType: 'text',
+          operators: ['eq', 'like'],
+          defaultOperator: 'like',
+          quickFilter: true,
+        },
+        {
+          field: 'tipo',
+          label: 'Tipo',
+          type: 'string',
+          controlType: 'select',
+          operators: ['eq'],
+          defaultOperator: 'eq',
+          quickFilter: true,
+          options: [{ label: 'Laboratório', value: 'Laboratório' }],
+        },
+      ],
+    };
+
+    initWithConfig(salasConfig);
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-testid="quick-filter-nome"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="quick-filter-tipo"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="quick-filter-bloco"]')).toBeNull();
+    expect(component.quickGridClass()).toContain('sm:grid-cols-2');
+
+    const toggleAdvBtn = host.querySelector(
+      '[data-testid="smart-filter-toggle-advanced"]',
+    ) as HTMLButtonElement;
+    toggleAdvBtn.click();
+    fixture.detectChanges();
+
+    const addRuleBtn = host.querySelector(
+      '[data-testid="advanced-filter-add"]',
+    ) as HTMLButtonElement;
+    addRuleBtn.click();
+    fixture.detectChanges();
+
+    const fieldSelect = host.querySelector(
+      '[data-testid="adv-field-0"]',
+    ) as HTMLSelectElement;
+    const optionValues = Array.from(fieldSelect.options).map((o) => o.value);
+    expect(optionValues).toEqual(['nome', 'tipo']);
+  });
 });
 

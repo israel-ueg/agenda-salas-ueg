@@ -65,12 +65,30 @@ export class SmartFilterBarComponent {
   readonly advancedOpen = signal<boolean>(false);
   readonly advancedRows = signal<AdvancedFilterRow[]>([]);
 
-  readonly quickFields = computed(() => {
+  readonly availableFields = computed(() => {
     const cfg = this.config();
     if (!cfg) {
       return [];
     }
-    return cfg.fields.filter((f) => f.quickFilter);
+    return cfg.fields.filter((f) => f.field !== 'bloco');
+  });
+
+  readonly quickFields = computed(() => {
+    return this.availableFields().filter((f) => f.quickFilter);
+  });
+
+  readonly quickGridClass = computed(() => {
+    const slotCount = this.quickFields().reduce(
+      (acc, f) => acc + (f.controlType === 'master-detail' ? 2 : 1),
+      0,
+    );
+    if (slotCount <= 1) {
+      return 'grid grid-cols-1 gap-4 flex-1';
+    }
+    if (slotCount === 2) {
+      return 'grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1';
+    }
+    return 'grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1';
   });
 
   readonly activeAdvancedCount = computed(() => {
@@ -88,7 +106,7 @@ export class SmartFilterBarComponent {
         return;
       }
       untracked(() => {
-        for (const field of cfg.fields) {
+        for (const field of this.availableFields()) {
           if (field.optionsEndpoint) {
             this.loadDynamicOptionsForField(field);
           }
@@ -278,11 +296,11 @@ export class SmartFilterBarComponent {
   }
 
   addAdvancedRow(): void {
-    const cfg = this.config();
-    if (!cfg || cfg.fields.length === 0) {
+    const fields = this.availableFields();
+    if (fields.length === 0) {
       return;
     }
-    const firstField = cfg.fields[0];
+    const firstField = fields[0];
     const row: AdvancedFilterRow = {
       id: Math.random().toString(36).substring(2, 9),
       field: firstField.field,
@@ -299,7 +317,7 @@ export class SmartFilterBarComponent {
   }
 
   getFieldMeta(fieldName: string): SmartFilterFieldMeta | undefined {
-    return this.config()?.fields.find((f) => f.field === fieldName);
+    return this.availableFields().find((f) => f.field === fieldName);
   }
 
   getOperatorLabel(op: FilterOperator): string {

@@ -2,7 +2,7 @@
   <div class="bg-white border border-[#E2E8F0] rounded-2xl p-5">
     <!-- Barra Principal (Filtros Rápidos) -->
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+      <div [class]="quickGridClass()">
         @for (field of quickFields(); track field.field) {
           @switch (field.controlType) {
             @case ('text') {
@@ -235,7 +235,7 @@
               (change)="onAdvancedFieldChange(idx, $event)"
               class="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] min-w-[160px] focus:outline-none focus:border-[#4F46E5]"
             >
-              @for (f of cfg.fields; track f.field) {
+              @for (f of availableFields(); track f.field) {
                 <option [value]="f.field" [selected]="f.field === row.field">
                   {{ f.label }}
                 </option>
