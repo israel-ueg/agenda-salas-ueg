@@ -264,7 +264,8 @@ describe('PerfilFormModalComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     const grid = host.querySelector('[data-testid="funcionalidades-grid"]');
     expect(grid?.className).toContain('grid');
-    expect(grid?.className).toContain('auto-fit');
+    expect(grid?.className).toContain('sm:grid-cols-2');
+    expect(grid?.className).toContain('lg:grid-cols-3');
 
     const actionsList = host.querySelector('[data-testid="funcionalidade-actions-list"]');
     expect(actionsList?.className).toContain('flex-col');

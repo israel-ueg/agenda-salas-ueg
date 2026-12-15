@@ -189,7 +189,7 @@ export class GenericCrudPageComponent<
       const ref = this.dialogService.open<boolean, Record<string, unknown>>(
         cfg.customModalComponent,
         {
-          width: '720px',
+          width: '896px',
           data: {
             mode: 'create',
             initialData: null,
@@ -246,7 +246,7 @@ export class GenericCrudPageComponent<
           const ref = this.dialogService.open<boolean, Record<string, unknown>>(
             cfg.customModalComponent,
             {
-              width: '720px',
+              width: '896px',
               data: {
                 mode: 'edit',
                 initialData: freshEntity,

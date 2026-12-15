@@ -11,7 +11,6 @@ import {
   UI_DIALOG_DATA,
   UiCdkDialogRef,
 } from '../../shared/components/ui/dialog/ui-dialog.types';
-import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { PerfisService, PerfilDto } from './perfis.service';
 
 export interface PerfilFormModalData {
@@ -25,7 +24,7 @@ export interface PerfilFormModalData {
 @Component({
   selector: 'app-perfil-form-modal',
   standalone: true,
-  imports: [ButtonComponent],
+  imports: [],
   templateUrl: './perfil-form-modal.component.html',
   styleUrl: './perfil-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
