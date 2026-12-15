@@ -33,6 +33,7 @@ describe('App', () => {
           { path: 'login', component: DummyComponent },
           { path: 'register', component: DummyComponent },
           { path: 'forgot-password', component: DummyComponent },
+          { path: 'reset-password', component: DummyComponent },
           { path: 'access-denied', component: DummyComponent },
         ]),
         { provide: AuthService, useValue: mockAuthService },
@@ -60,11 +61,11 @@ describe('App', () => {
     expect(fixture2.componentInstance.sidebarCollapsed()).toBe(true);
   });
 
-  it('should hide app-header on /login, /register and /forgot-password and show on other public routes', async () => {
+  it('should hide app-header on /login, /register, /forgot-password and /reset-password and show on other public routes', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
 
-    for (const route of ['/login', '/register', '/forgot-password']) {
+    for (const route of ['/login', '/register', '/forgot-password', '/reset-password']) {
       await router.navigateByUrl(route);
       fixture.detectChanges();
       expect(fixture.componentInstance.showPublicHeader()).toBe(false);

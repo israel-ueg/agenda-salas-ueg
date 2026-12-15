@@ -1,16 +1,17 @@
 @if (authService.isAuth()) {
   <ui-shell>
-    <app-header
-      [showSidebarToggle]="true"
-      [sidebarCollapsed]="sidebarCollapsed()"
-      (menuToggle)="toggleSidebar()"
-    ></app-header>
-
     <app-sidebar
       [collapsed]="sidebarCollapsed()"
       [mobileOpen]="mobileSidebarOpen()"
+      (toggleCollapse)="toggleSidebar()"
       (closeMobile)="closeMobileSidebar()"
     ></app-sidebar>
+
+    <app-header
+      [showSidebarToggle]="false"
+      [sidebarCollapsed]="sidebarCollapsed()"
+      (menuToggle)="toggleSidebar()"
+    ></app-header>
 
     <router-outlet></router-outlet>
   </ui-shell>

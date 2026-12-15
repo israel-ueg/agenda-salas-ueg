@@ -11,7 +11,12 @@ import { UiLoadingOverlayComponent } from './shared/components/ui/loading-overla
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'ueg_sidebar_collapsed';
 const DESKTOP_BREAKPOINT_PX = 768;
-const AUTH_ROUTES_WITHOUT_HEADER = ['/login', '/register', '/forgot-password'];
+const AUTH_ROUTES_WITHOUT_HEADER = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+];
 
 @Component({
   selector: 'app-root',

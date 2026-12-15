@@ -10,27 +10,11 @@ import { RouterLink } from '@angular/router';
 import { DashboardResumoDto } from '@repo/utils';
 import { AuthService } from '../../core/auth/auth.service';
 import { DashboardService } from '../../core/dashboard/dashboard.service';
-import { BadgeComponent } from '../../shared/components/ui/badge.component';
-import { ButtonComponent } from '../../shared/components/ui/button.component';
-import {
-  CardComponent,
-  CardContentComponent,
-  CardHeaderComponent,
-  CardTitleComponent,
-} from '../../shared/components/ui/card.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [
-    RouterLink,
-    ButtonComponent,
-    BadgeComponent,
-    CardComponent,
-    CardHeaderComponent,
-    CardTitleComponent,
-    CardContentComponent,
-  ],
+  imports: [RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
