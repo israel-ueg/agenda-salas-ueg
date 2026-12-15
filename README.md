@@ -37,6 +37,8 @@ Este repositório implementa o **Sistema de Reserva de Salas e Laboratórios da 
 | **Administrador** | `admin@ueg.br` | `admin123` | Acesso total (usuários, perfis, salas e todas as reservas) |
 | **Professor** | `professor@ueg.br` | `prof123` | Consultar salas, listar/criar reservas e alterar apenas suas próprias reservas |
 
+> **Observação sobre o template:** Os módulos `Filmes` e `Categorias` do backend foram mantidos do template do professor porque servem de base para os testes de integração do motor de CRUD.
+
 ---
 
 ## 📌 Como Usar como Stub/Starter Project

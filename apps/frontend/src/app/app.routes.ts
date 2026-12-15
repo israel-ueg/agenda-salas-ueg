@@ -6,9 +6,7 @@ import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
 import { UsersListComponent } from './pages/admin/users-list.component';
-import { CategoriasPageComponent } from './pages/categorias/categorias-page.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
-import { FilmesPageComponent } from './pages/filmes/filmes-page.component';
 import { SalasPageComponent } from './pages/salas/salas-page.component';
 import { ReservasPageComponent } from './pages/reservas/reservas-page.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
@@ -35,16 +33,6 @@ export const routes: Routes = [
     path: 'perfis',
     component: PerfisPageComponent,
     canActivate: [authGuard, roleGuard('perfis:read')],
-  },
-  {
-    path: 'categorias',
-    component: CategoriasPageComponent,
-    canActivate: [authGuard, roleGuard('categorias:read')],
-  },
-  {
-    path: 'filmes',
-    component: FilmesPageComponent,
-    canActivate: [authGuard, roleGuard('filmes:read')],
   },
   {
     path: 'salas',
