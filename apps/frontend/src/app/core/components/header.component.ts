@@ -41,7 +41,7 @@ import { ButtonComponent } from '../../shared/components/ui/button.component';
             <button
               type="button"
               (click)="logout()"
-              class="h-8 px-3 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:text-[#E11D48] hover:border-[#FECDD3] text-xs font-medium text-[#475569] flex items-center gap-1.5 transition-colors cursor-pointer"
+              class="h-8 px-3 rounded-lg bg-white hover:bg-[#F8FAFC] hover:text-[#E11D48] text-xs font-medium text-[#475569] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
