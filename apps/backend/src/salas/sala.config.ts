@@ -11,7 +11,6 @@ export const salaCrudConfig: CrudConfig<Sala, CreateSalaDto, UpdateSalaDto> = {
   deleteMode: 'soft',
   sortable: [
     'nome',
-    'bloco',
     'tipo',
     'capacidade',
     'ativo',
@@ -22,14 +21,6 @@ export const salaCrudConfig: CrudConfig<Sala, CreateSalaDto, UpdateSalaDto> = {
     nome: {
       type: 'string',
       label: 'Nome',
-      controlType: 'text',
-      defaultOperator: 'like',
-      quickFilter: true,
-      operators: ['eq', 'like'],
-    },
-    bloco: {
-      type: 'string',
-      label: 'Bloco',
       controlType: 'text',
       defaultOperator: 'like',
       quickFilter: true,

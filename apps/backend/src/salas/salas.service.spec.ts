@@ -92,7 +92,6 @@ describe('SalasService', () => {
     const created = await service.create(
       {
         nome: 'Sala 101',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 40,
       },
@@ -101,7 +100,6 @@ describe('SalasService', () => {
 
     expect(created.id).toBeDefined();
     expect(created.nome).toBe('Sala 101');
-    expect(created.bloco).toBe('Bloco A');
     expect(created.tipo).toBe('Sala de aula');
     expect(created.capacidade).toBe(40);
     expect(created.recursos).toEqual([]);
@@ -114,7 +112,6 @@ describe('SalasService', () => {
     await service.create(
       {
         nome: 'Sala 101',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 40,
         recursos: ['Projetor'],
@@ -124,7 +121,6 @@ describe('SalasService', () => {
     await service.create(
       {
         nome: 'Lab 1',
-        bloco: 'Bloco B',
         tipo: 'Laboratório de informática',
         capacidade: 30,
         recursos: ['Computadores', 'Projetor'],
@@ -133,7 +129,7 @@ describe('SalasService', () => {
     );
 
     const page = await service.findAll(
-      { bloco__like: 'Bloco B', sort: 'nome:ASC' },
+      { tipo__eq: 'Laboratório de informática', sort: 'nome:ASC' },
       defaultUser,
     );
 
@@ -142,11 +138,10 @@ describe('SalasService', () => {
     expect(page.items[0].nome).toBe('Lab 1');
   });
 
-  it('should throw SALA_NOME_EXISTS when nome and bloco already exist (case-insensitive)', async () => {
+  it('should throw SALA_NOME_EXISTS when nome already exists (case-insensitive)', async () => {
     await service.create(
       {
         nome: 'Sala 101',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 40,
       },
@@ -157,7 +152,6 @@ describe('SalasService', () => {
       service.create(
         {
           nome: 'sala 101',
-          bloco: 'bloco a',
           tipo: 'Sala de aula',
           capacidade: 35,
         },
@@ -168,21 +162,21 @@ describe('SalasService', () => {
     );
   });
 
-  it('should allow same nome in a different bloco', async () => {
-    await service.create(
+  it('should allow reusing nome after soft-delete', async () => {
+    const first = await service.create(
       {
         nome: 'Sala 101',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 40,
       },
       defaultUser,
     );
 
+    await service.remove(first.id, first.version, defaultUser);
+
     const second = await service.create(
       {
         nome: 'Sala 101',
-        bloco: 'Bloco B',
         tipo: 'Sala de aula',
         capacidade: 40,
       },
@@ -190,14 +184,13 @@ describe('SalasService', () => {
     );
 
     expect(second.id).toBeDefined();
-    expect(second.bloco).toBe('Bloco B');
+    expect(second.id).not.toBe(first.id);
   });
 
   it('should ignore the record itself when updating nome', async () => {
     const created = await service.create(
       {
         nome: 'Sala 101',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 40,
       },
@@ -222,7 +215,6 @@ describe('SalasService', () => {
     const sala = await service.create(
       {
         nome: 'Lab 1',
-        bloco: 'Bloco B',
         tipo: 'Laboratório de informática',
         capacidade: 30,
       },
@@ -260,7 +252,6 @@ describe('SalasService', () => {
     const sala = await service.create(
       {
         nome: 'Auditório',
-        bloco: 'Bloco C',
         tipo: 'Auditório',
         capacidade: 120,
       },
@@ -294,7 +285,6 @@ describe('SalasService', () => {
     const sala = await service.create(
       {
         nome: 'Sala 102',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 40,
       },

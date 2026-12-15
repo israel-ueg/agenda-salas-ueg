@@ -110,7 +110,8 @@ describe('CRUD Flow End-to-End Integration', () => {
     expect(adminPerfil?.sistema).toBe(true);
     expect(adminPerfil?.roles).toContain('users:read');
     expect(adminPerfil?.roles).toContain('perfis:read');
-    expect(adminPerfil?.roles).toContain('categorias:read');
+    expect(adminPerfil?.roles).toContain('salas:read');
+    expect(adminPerfil?.roles).toContain('reservas:read');
     expect(adminPerfil?.roles).toContain(SENSITIVE_DATA_ROLE);
 
     const adminUser = await userRepo.findOne({
@@ -138,10 +139,10 @@ describe('CRUD Flow End-to-End Integration', () => {
       .expect(200);
 
     const rolesBody = rolesRes.body as RolesResponse;
-    expect(rolesBody.roles).toContain('categorias:create');
-    expect(rolesBody.roles).toContain('categorias:read');
-    expect(rolesBody.roles).toContain('categorias:update');
-    expect(rolesBody.roles).toContain('categorias:delete');
+    expect(rolesBody.roles).toContain('salas:create');
+    expect(rolesBody.roles).toContain('salas:read');
+    expect(rolesBody.roles).toContain('salas:update');
+    expect(rolesBody.roles).toContain('salas:delete');
     expect(rolesBody.roles).toContain('perfis:create');
     expect(rolesBody.roles).toContain('users:create');
     expect(rolesBody.roles).toContain(SENSITIVE_DATA_ROLE);
@@ -181,9 +182,9 @@ describe('CRUD Flow End-to-End Integration', () => {
       .post('/perfis')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
-        nome: 'Leitor Categorias',
+        nome: 'Leitor Salas',
         ativo: true,
-        acaoIds: [findAcao('categorias:read')],
+        acaoIds: [findAcao('salas:read')],
       })
       .expect(201);
 
@@ -232,23 +233,23 @@ describe('CRUD Flow End-to-End Integration', () => {
       .expect(200);
 
     const userRolesBody = userRolesRes.body as RolesResponse;
-    expect(userRolesBody.roles).toEqual(['categorias:read']);
+    expect(userRolesBody.roles).toEqual(['salas:read']);
 
-    // Can access GET /categorias
+    // Can access GET /salas
     await request(server)
-      .get('/categorias')
+      .get('/salas')
       .set('Authorization', `Bearer ${userToken}`)
       .expect(200);
 
-    // But cannot create categoria (403)
+    // But cannot create sala (403)
     await request(server)
-      .post('/categorias')
+      .post('/salas')
       .set('Authorization', `Bearer ${userToken}`)
-      .send({ nome: 'Tentativa Proibida' })
+      .send({ nome: 'Sala Proibida', tipo: 'Sala de aula', capacidade: 30 })
       .expect(403);
   });
 
-  it('4. user without perfis gets 403 on GET /categorias', async () => {
+  it('4. user without perfis gets 403 on GET /salas', async () => {
     // Register self
     const regRes = await request(server)
       .post('/auth/register')
@@ -278,13 +279,12 @@ describe('CRUD Flow End-to-End Integration', () => {
     const token = loginBody.access_token;
 
     await request(server)
-      .get('/categorias')
+      .get('/salas')
       .set('Authorization', `Bearer ${token}`)
       .expect(403);
   });
 
-  it('5. user without DADOS_SENSIVEIS creating categoria with valor gets 403 FORBIDDEN_SENSITIVE_FIELD in ApiErrorResponse format', async () => {
-    // Create editor perfil with categorias:create and categorias:read but without DADOS_SENSIVEIS
+  it('5. editor without salas:create gets 403 on POST /salas until granted a perfil with salas:create (cache invalidation)', async () => {
     const rolesCatalogRes = await request(server)
       .get('/roles')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -301,17 +301,17 @@ describe('CRUD Flow End-to-End Integration', () => {
       throw new Error(`Role ${role} not found in catalog response`);
     };
 
-    const editorPerfilRes = await request(server)
+    const readOnlyPerfilRes = await request(server)
       .post('/perfis')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
-        nome: 'Editor Categorias',
+        nome: 'Somente Leitura Salas',
         ativo: true,
-        acaoIds: [findAcao('categorias:create'), findAcao('categorias:read')],
+        acaoIds: [findAcao('salas:read')],
       })
       .expect(201);
 
-    const editorPerfilId = (editorPerfilRes.body as EntityResponse).id;
+    const readOnlyPerfilId = (readOnlyPerfilRes.body as EntityResponse).id;
 
     // Create editor user
     await request(server)
@@ -321,7 +321,7 @@ describe('CRUD Flow End-to-End Integration', () => {
         email: 'editor@ueg.br',
         nome: 'Usuario Editor',
         senha: 'password123',
-        perfilIds: [editorPerfilId],
+        perfilIds: [readOnlyPerfilId],
       })
       .expect(201);
 
@@ -332,133 +332,90 @@ describe('CRUD Flow End-to-End Integration', () => {
       .expect(201);
     const editorToken = (editorLoginRes.body as LoginResponse).access_token;
 
-    const res = await request(server)
-      .post('/categorias')
+    await request(server)
+      .post('/salas')
       .set('Authorization', `Bearer ${editorToken}`)
-      .send({ nome: 'Com Valor', valor: 50000 })
+      .send({ nome: 'Sala Sem Perm', tipo: 'Sala de aula', capacidade: 30 })
       .expect(403);
 
-    const body = res.body as ErrorResponse;
-    expect(body).toEqual(
-      expect.objectContaining({
-        statusCode: 403,
-        error: 'FORBIDDEN_SENSITIVE_FIELD',
-        path: '/categorias',
-      }),
-    );
-    expect(body.message).toContain(SENSITIVE_DATA_ROLE);
-  });
-
-  it('6. admin with DADOS_SENSIVEIS creates and sees real valor, while user without DADOS_SENSIVEIS sees 99999 until granted', async () => {
-    // Admin (having DADOS_SENSIVEIS) can create categoria with valor
-    const createCatRes = await request(server)
-      .post('/categorias')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({ nome: 'Livros Raros', valor: 75000 })
-      .expect(201);
-
-    const catBody = createCatRes.body as EntityResponse;
-    expect(catBody.valor).toBe(75000);
-
-    // And sees the real valor in findOne and findAll
-    const findOneRes = await request(server)
-      .get(`/categorias/${catBody.id}`)
-      .set('Authorization', `Bearer ${adminToken}`)
-      .expect(200);
-    const findOneBody = findOneRes.body as EntityResponse;
-    expect(findOneBody.valor).toBe(75000);
-
-    // A user without DADOS_SENSIVEIS sees 99999
-    const leitorLogin = await request(server)
-      .post('/auth/login')
-      .send({ email: 'leitor@ueg.br', senha: 'password123' })
-      .expect(201);
-    const leitorLoginBody = leitorLogin.body as LoginResponse;
-    const leitorToken = leitorLoginBody.access_token;
-
-    const leitorFindOne = await request(server)
-      .get(`/categorias/${catBody.id}`)
-      .set('Authorization', `Bearer ${leitorToken}`)
-      .expect(200);
-    const leitorFindOneBody = leitorFindOne.body as EntityResponse;
-    expect(leitorFindOneBody.valor).toBe(99999);
-
-    // Create sensitive perfil
-    const rolesCatRes = await request(server)
-      .get('/roles')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .expect(200);
-    const funcs = (
-      rolesCatRes.body as { funcionalidades: FuncionalidadeGroupDto[] }
-    ).funcionalidades;
-    let sensitiveAcaoId = '';
-    for (const f of funcs) {
-      for (const a of f.acoes) {
-        if (a.role === SENSITIVE_DATA_ROLE) {
-          sensitiveAcaoId = a.id;
-        }
-      }
-    }
-
-    const sensitivePerfilRes = await request(server)
+    const createPerfilRes = await request(server)
       .post('/perfis')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
-        nome: 'Acesso Dados Sensiveis',
+        nome: 'Criador Salas',
         ativo: true,
-        acaoIds: [sensitiveAcaoId],
+        acaoIds: [findAcao('salas:create')],
       })
       .expect(201);
 
-    const sensitiveBody = sensitivePerfilRes.body as EntityResponse;
-    const sensitivePerfilId = sensitiveBody.id;
+    const createPerfilId = (createPerfilRes.body as EntityResponse).id;
 
-    // Find editor user id
     const dataSource = app.get(DataSource);
     const editorUser = await dataSource.getRepository(User).findOneOrFail({
       where: { email: 'editor@ueg.br' },
       relations: ['perfis'],
     });
-
     const currentPerfilIds = editorUser.perfis.map((p) => p.id);
 
-    // Grant sensitive perfil to editor
     await request(server)
       .patch(`/users/${editorUser.id}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
-        perfilIds: [...currentPerfilIds, sensitivePerfilId],
+        perfilIds: [...currentPerfilIds, createPerfilId],
         version: editorUser.version,
       })
       .expect(200);
 
-    const editorLogin = await request(server)
-      .post('/auth/login')
-      .send({ email: 'editor@ueg.br', senha: 'password123' })
-      .expect(201);
-    const editorToken = (editorLogin.body as LoginResponse).access_token;
-
-    // Verify cache invalidation: editor roles now contain DADOS_SENSIVEIS
     const updatedRolesRes = await request(server)
       .get('/auth/me/roles')
       .set('Authorization', `Bearer ${editorToken}`)
       .expect(200);
+    expect((updatedRolesRes.body as RolesResponse).roles).toContain(
+      'salas:create',
+    );
 
-    const updatedRolesBody = updatedRolesRes.body as RolesResponse;
-    expect(updatedRolesBody.roles).toContain(SENSITIVE_DATA_ROLE);
-
-    // Now editor also sees real valor
-    const editorFindOneUpdated = await request(server)
-      .get(`/categorias/${catBody.id}`)
+    const createdSalaRes = await request(server)
+      .post('/salas')
       .set('Authorization', `Bearer ${editorToken}`)
-      .expect(200);
-    const updatedBody = editorFindOneUpdated.body as EntityResponse;
-    expect(updatedBody.valor).toBe(75000);
+      .send({
+        nome: 'Sala Criada Editor',
+        tipo: 'Sala de aula',
+        capacidade: 40,
+      })
+      .expect(201);
+
+    const createdBody = createdSalaRes.body as EntityResponse & {
+      nome: string;
+      bloco?: unknown;
+    };
+    expect(createdBody.nome).toBe('Sala Criada Editor');
+    expect(createdBody.bloco).toBeUndefined();
   });
 
-  it('7. GET /categorias?limit=5001 returns 400 QUERY_PARAM_INVALID in ApiErrorResponse format', async () => {
+  it('6. admin can create and retrieve a sala via POST /salas and GET /salas/:id', async () => {
+    const createSalaRes = await request(server)
+      .post('/salas')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        nome: 'Lab Integracao',
+        tipo: 'Laboratório de informática',
+        capacidade: 35,
+      })
+      .expect(201);
+
+    const salaBody = createSalaRes.body as EntityResponse & { nome: string };
+    expect(salaBody.nome).toBe('Lab Integracao');
+
+    const findOneRes = await request(server)
+      .get(`/salas/${salaBody.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect((findOneRes.body as { nome: string }).nome).toBe('Lab Integracao');
+  });
+
+  it('7. GET /salas?limit=5001 returns 400 QUERY_PARAM_INVALID in ApiErrorResponse format', async () => {
     const res = await request(server)
-      .get('/categorias?limit=5001')
+      .get('/salas?limit=5001')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(400);
 
@@ -466,24 +423,24 @@ describe('CRUD Flow End-to-End Integration', () => {
       expect.objectContaining({
         statusCode: 400,
         error: 'QUERY_PARAM_INVALID',
-        path: '/categorias',
+        path: '/salas',
       }),
     );
   });
 
   it('8. PATCH with stale version returns 409 OPTIMISTIC_LOCK_CONFLICT', async () => {
     const createRes = await request(server)
-      .post('/categorias')
+      .post('/salas')
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ nome: 'Versao Test' })
+      .send({ nome: 'Versao Test', tipo: 'Sala de aula', capacidade: 25 })
       .expect(201);
 
     const createBody = createRes.body as EntityResponse;
-    const catId = createBody.id;
+    const salaId = createBody.id;
 
     // Send stale version 99
     const res = await request(server)
-      .patch(`/categorias/${catId}`)
+      .patch(`/salas/${salaId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ nome: 'Novo Nome', version: 99 })
       .expect(409);
@@ -492,59 +449,59 @@ describe('CRUD Flow End-to-End Integration', () => {
       expect.objectContaining({
         statusCode: 409,
         error: 'OPTIMISTIC_LOCK_CONFLICT',
-        path: `/categorias/${catId}`,
+        path: `/salas/${salaId}`,
       }),
     );
   });
 
-  it('9. DELETE /categorias/:id?version=N returns 204 and the record disappears from the list', async () => {
+  it('9. DELETE /salas/:id?version=N returns 204 and the record disappears from the list', async () => {
     const createRes = await request(server)
-      .post('/categorias')
+      .post('/salas')
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ nome: 'Para Deletar' })
+      .send({ nome: 'Para Deletar', tipo: 'Sala de aula', capacidade: 20 })
       .expect(201);
 
     const createBody = createRes.body as EntityResponse;
-    const catId = createBody.id;
+    const salaId = createBody.id;
 
     await request(server)
-      .delete(`/categorias/${catId}?version=1`)
+      .delete(`/salas/${salaId}?version=1`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(204);
 
     // Record disappears from list
     const listRes = await request(server)
-      .get('/categorias')
+      .get('/salas')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
 
     const listBody = listRes.body as ListResponse<EntityResponse>;
-    expect(listBody.items.some((c) => c.id === catId)).toBe(false);
+    expect(listBody.items.some((s) => s.id === salaId)).toBe(false);
 
     // findOne returns 404
     await request(server)
-      .get(`/categorias/${catId}`)
+      .get(`/salas/${salaId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(404);
   });
 
-  it('10. duplicate categoria nome returns 409 CATEGORIA_NOME_EXISTS', async () => {
+  it('10. duplicate sala nome returns 409 SALA_NOME_EXISTS', async () => {
     await request(server)
-      .post('/categorias')
+      .post('/salas')
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ nome: 'Unicidade Flow' })
+      .send({ nome: 'Unicidade Flow', tipo: 'Sala de aula', capacidade: 30 })
       .expect(201);
 
     const dupRes = await request(server)
-      .post('/categorias')
+      .post('/salas')
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ nome: 'unicidade flow' })
+      .send({ nome: 'unicidade flow', tipo: 'Sala de aula', capacidade: 30 })
       .expect(409);
 
     expect(dupRes.body).toEqual(
       expect.objectContaining({
         statusCode: 409,
-        error: 'CATEGORIA_NOME_EXISTS',
+        error: 'SALA_NOME_EXISTS',
       }),
     );
   });
@@ -575,7 +532,7 @@ describe('CRUD Flow End-to-End Integration', () => {
     expect(body.stack).toBeUndefined();
   });
 
-  it('13. GET /categorias/meta should return filters, createForm and updateForm with valor marked masked/readOnly when user lacks DADOS_SENSIVEIS', async () => {
+  it('13. GET /salas/meta should return filters, createForm and updateForm without bloco', async () => {
     const leitorLogin = await request(server)
       .post('/auth/login')
       .send({ email: 'leitor@ueg.br', senha: 'password123' })
@@ -583,37 +540,41 @@ describe('CRUD Flow End-to-End Integration', () => {
     const leitorToken = (leitorLogin.body as LoginResponse).access_token;
 
     const res = await request(server)
-      .get('/categorias/meta')
+      .get('/salas/meta')
       .set('Authorization', `Bearer ${leitorToken}`)
       .expect(200);
 
     const meta = res.body as CrudResourceMetaDto;
-    expect(meta.resource).toBe('categorias');
+    expect(meta.resource).toBe('salas');
     expect(
-      meta.filters.fields.find((f) => f.field === 'valor'),
+      meta.filters.fields.find((f) => f.field === 'bloco'),
     ).toBeUndefined();
-
-    const createValor = meta.createForm.fields.find((f) => f.name === 'valor');
-    expect(createValor).toBeDefined();
-    expect(createValor?.masked).toBe(true);
-    expect(createValor?.readOnly).toBe(true);
-    expect(createValor?.omitOnSubmit).toBe(true);
+    expect(
+      meta.createForm.fields.find((f) => f.name === 'bloco'),
+    ).toBeUndefined();
+    expect(
+      meta.updateForm.fields.find((f) => f.name === 'bloco'),
+    ).toBeUndefined();
+    expect(
+      meta.createForm.fields.find((f) => f.name === 'nome'),
+    ).toBeDefined();
   });
 
-  it('14. GET /categorias/meta should return valor editable and filterable when user has DADOS_SENSIVEIS', async () => {
+  it('14. GET /roles should not expose legacy filmes or categorias functionalities', async () => {
     const res = await request(server)
-      .get('/categorias/meta')
+      .get('/roles')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
 
-    const meta = res.body as CrudResourceMetaDto;
-    expect(meta.filters.fields.find((f) => f.field === 'valor')).toBeDefined();
-
-    const createValor = meta.createForm.fields.find((f) => f.name === 'valor');
-    expect(createValor).toBeDefined();
-    expect(createValor?.masked).toBe(false);
-    expect(createValor?.readOnly).toBe(false);
-    expect(createValor?.omitOnSubmit).toBe(false);
+    const funcionalidades = (
+      res.body as { funcionalidades: FuncionalidadeGroupDto[] }
+    ).funcionalidades;
+    const names = funcionalidades.map((f) => f.nome);
+    expect(names).not.toContain('filmes');
+    expect(names).not.toContain('categorias');
+    expect(names).not.toContain('cinemas');
+    expect(names).toContain('salas');
+    expect(names).toContain('reservas');
   });
 
   it('15. GET /users/meta should include senha in createForm and exclude senha in updateForm', async () => {
@@ -637,7 +598,7 @@ describe('CRUD Flow End-to-End Integration', () => {
   it('16. GET /users?perfilId=<id> should filter users by associated perfil', async () => {
     const dataSource = app.get(DataSource);
     const leitorPerfil = await dataSource.getRepository(Perfil).findOneOrFail({
-      where: { nome: 'Leitor Categorias' },
+      where: { nome: 'Leitor Salas' },
     });
 
     const res = await request(server)

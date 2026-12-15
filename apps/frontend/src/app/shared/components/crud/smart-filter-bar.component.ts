@@ -67,10 +67,7 @@ export class SmartFilterBarComponent {
 
   readonly availableFields = computed(() => {
     const cfg = this.config();
-    if (!cfg) {
-      return [];
-    }
-    return cfg.fields.filter((f) => f.field !== 'bloco');
+    return cfg ? cfg.fields : [];
   });
 
   readonly quickFields = computed(() => {

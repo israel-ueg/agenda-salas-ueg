@@ -32,12 +32,6 @@ export class SalasPageComponent {
         type: 'text',
       },
       {
-        key: 'bloco',
-        label: 'Bloco',
-        sortable: true,
-        type: 'text',
-      },
-      {
         key: 'tipo',
         label: 'Tipo',
         sortable: true,

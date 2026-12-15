@@ -7,7 +7,6 @@ import { User } from '../../users/entities/user.entity';
 import { Perfil } from '../../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../../perfis/entities/funcionalidade-acao.entity';
-import { Categoria } from '../../categorias/entities/categoria.entity';
 import { Sala } from '../../salas/entities/sala.entity';
 import { Reserva } from '../../reservas/entities/reserva.entity';
 import { TransactionRunner } from '../../common/crud/transaction-runner';
@@ -26,7 +25,7 @@ describe('SeedService', () => {
     RolesCatalog.clearForTests();
     RolesCatalog.register('users:read');
     RolesCatalog.register('users:create');
-    RolesCatalog.register('categorias:read');
+    RolesCatalog.register('salas:read');
     RolesCatalog.register(SENSITIVE_DATA_ROLE);
 
     dataSource = new DataSource({
@@ -37,7 +36,6 @@ describe('SeedService', () => {
         Perfil,
         Funcionalidade,
         FuncionalidadeAcao,
-        Categoria,
         Sala,
         Reserva,
       ],
@@ -92,7 +90,7 @@ describe('SeedService', () => {
     });
 
     expect(funcionalidades.map((f) => f.nome).sort()).toEqual(
-      ['categorias', 'global', 'users'].sort(),
+      ['global', 'salas', 'users'].sort(),
     );
     expect(
       acoes.map((a) => `${a.funcionalidade.nome}:${a.acao}`).sort(),
@@ -100,7 +98,7 @@ describe('SeedService', () => {
       [
         'users:read',
         'users:create',
-        'categorias:read',
+        'salas:read',
         SENSITIVE_DATA_ROLE,
       ].sort(),
     );
@@ -111,7 +109,7 @@ describe('SeedService', () => {
       [
         'users:read',
         'users:create',
-        'categorias:read',
+        'salas:read',
         SENSITIVE_DATA_ROLE,
       ].sort(),
     );
@@ -121,7 +119,7 @@ describe('SeedService', () => {
     const service = createService();
     await service.onApplicationBootstrap();
 
-    // Remove categorias:read and users:create from catalog
+    // Remove salas:read and users:create from catalog
     RolesCatalog.clearForTests();
     RolesCatalog.register('users:read');
     await service.onApplicationBootstrap();
@@ -144,12 +142,12 @@ describe('SeedService', () => {
     const softDeleted = deletedAcoes.filter((a) => a.deletedAt !== null);
     expect(softDeleted.length).toBe(3);
 
-    // Funcionalidade "categorias" should be soft-deleted because it has no active actions
-    const categoriasFunc = await funcRepo.findOne({
-      where: { nome: 'categorias' },
+    // Funcionalidade "salas" should be soft-deleted because it has no active actions
+    const salasFunc = await funcRepo.findOne({
+      where: { nome: 'salas' },
       withDeleted: true,
     });
-    expect(categoriasFunc?.deletedAt).not.toBeNull();
+    expect(salasFunc?.deletedAt).not.toBeNull();
 
     // Funcionalidade "users" should still be active
     const usersFunc = await funcRepo.findOne({
@@ -165,11 +163,11 @@ describe('SeedService', () => {
     await service.onApplicationBootstrap();
 
     const acaoRepo = dataSource.getRepository(FuncionalidadeAcao);
-    const initialCategoriasRead = await acaoRepo.findOne({
-      where: { acao: 'read', funcionalidade: { nome: 'categorias' } },
+    const initialSalasRead = await acaoRepo.findOne({
+      where: { acao: 'read', funcionalidade: { nome: 'salas' } },
       relations: ['funcionalidade'],
     });
-    const oldId = initialCategoriasRead!.id;
+    const oldId = initialSalasRead!.id;
 
     // Remove it
     RolesCatalog.clearForTests();
@@ -177,15 +175,15 @@ describe('SeedService', () => {
     await service.onApplicationBootstrap();
 
     // Re-add it
-    RolesCatalog.register('categorias:read');
+    RolesCatalog.register('salas:read');
     await service.onApplicationBootstrap();
 
-    const activeCategoriasRead = await acaoRepo.findOne({
-      where: { acao: 'read', funcionalidade: { nome: 'categorias' } },
+    const activeSalasRead = await acaoRepo.findOne({
+      where: { acao: 'read', funcionalidade: { nome: 'salas' } },
       relations: ['funcionalidade'],
     });
-    expect(activeCategoriasRead).toBeDefined();
-    expect(activeCategoriasRead?.id).not.toBe(oldId);
+    expect(activeSalasRead).toBeDefined();
+    expect(activeSalasRead?.id).not.toBe(oldId);
   });
 
   it('should automatically link newly synced actions to Administrador perfil and invalidate permissions cache', async () => {
@@ -222,7 +220,7 @@ describe('SeedService', () => {
     expect(adminPerfil?.sistema).toBe(true);
     expect(adminPerfil?.ativo).toBe(true);
     expect(adminPerfil?.roles).toEqual(
-      expect.arrayContaining(['users:read', 'users:create', 'categorias:read']),
+      expect.arrayContaining(['users:read', 'users:create', 'salas:read']),
     );
     expect(adminPerfil?.roles).toContain(SENSITIVE_DATA_ROLE);
   });
@@ -269,7 +267,7 @@ describe('SeedService', () => {
     await service.onApplicationBootstrap();
 
     // Catalog gains a new role
-    RolesCatalog.register('categorias:create');
+    RolesCatalog.register('salas:create');
     await service.onApplicationBootstrap();
 
     const perfilRepo = dataSource.getRepository(Perfil);
@@ -278,7 +276,7 @@ describe('SeedService', () => {
       relations: ['acoes', 'acoes.funcionalidade'],
     });
 
-    expect(adminPerfil?.roles).toContain('categorias:create');
+    expect(adminPerfil?.roles).toContain('salas:create');
   });
 
   it('should not modify an existing admin user', async () => {

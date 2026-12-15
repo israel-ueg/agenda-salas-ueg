@@ -37,7 +37,6 @@ describe('DashboardService', () => {
     return repo.save(
       repo.create({
         nome,
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 40,
         recursos: [],

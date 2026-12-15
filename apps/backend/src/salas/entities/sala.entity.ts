@@ -5,7 +5,7 @@ import { BaseEntity } from '../../common/crud/base.entity';
 import { EntityStatus } from '../../common/crud/decorators/entity-status.decorator';
 
 @Entity('salas')
-@Index('IDX_salas_nome_bloco_ativo', ['nome', 'bloco'], {
+@Index('IDX_salas_nome_ativo', ['nome'], {
   unique: true,
   where: '"deletedAt" IS NULL',
 })
@@ -16,13 +16,6 @@ export class Sala extends BaseEntity {
   })
   @Column({ type: 'varchar', length: 100 })
   nome!: string;
-
-  @ApiProperty({
-    example: 'Bloco A',
-    description: 'Bloco ou prédio onde a sala está localizada',
-  })
-  @Column({ type: 'varchar', length: 50 })
-  bloco!: string;
 
   @ApiProperty({
     example: 'Sala de aula',

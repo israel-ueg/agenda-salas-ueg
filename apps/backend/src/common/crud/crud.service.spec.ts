@@ -8,7 +8,6 @@ import { EntityStatus } from './decorators/entity-status.decorator';
 import { createUpdateDto } from './create-update-dto';
 import { BaseEntity } from './base.entity';
 import { Column, Entity, JoinTable, ManyToMany } from 'typeorm';
-import { Categoria } from '../../categorias/entities/categoria.entity';
 import { User } from '../../users/entities/user.entity';
 import { Perfil } from '../../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../../perfis/entities/funcionalidade.entity';
@@ -16,28 +15,43 @@ import { FuncionalidadeAcao } from '../../perfis/entities/funcionalidade-acao.en
 import { TransactionRunner } from './transaction-runner';
 import { PermissionsService } from '../../auth/permissions/permissions.service';
 import { MaskService } from './masking/mask.service';
+import { Masked } from './masking/masked.decorator';
 import { BusinessException } from '../exceptions/business.exception';
 
-interface CreateTestCategoriaDto {
+@Entity('test_items')
+class TestItem extends BaseEntity {
+  @Column({ type: 'varchar', length: 100 })
+  nome!: string;
+
+  @EntityStatus()
+  @Column({ type: 'boolean', default: true })
+  ativo!: boolean;
+
+  @Masked({ maskValue: 99999 })
+  @Column({ type: 'integer', nullable: true })
+  valor!: number | null;
+}
+
+interface CreateTestItemDto {
   nome: string;
   ativo?: boolean;
   valor?: number | null;
 }
 
-interface UpdateTestCategoriaDto {
+interface UpdateTestItemDto {
   nome?: string;
   ativo?: boolean;
   valor?: number | null;
   version: number;
 }
 
-class CreateTestCategoriaDtoClass implements CreateTestCategoriaDto {
+class CreateTestItemDtoClass implements CreateTestItemDto {
   nome!: string;
   ativo?: boolean;
   valor?: number | null;
 }
 
-class UpdateTestCategoriaDtoClass implements UpdateTestCategoriaDto {
+class UpdateTestItemDtoClass implements UpdateTestItemDto {
   nome?: string;
   ativo?: boolean;
   valor?: number | null;
@@ -60,17 +74,17 @@ async function expectAsyncBusinessError(
   }
 }
 
-class TestCategoriaService extends CrudService<
-  Categoria,
-  CreateTestCategoriaDto,
-  UpdateTestCategoriaDto
+class TestItemService extends CrudService<
+  TestItem,
+  CreateTestItemDto,
+  UpdateTestItemDto
 > {
   constructor(
     deps: CrudDeps,
     config: CrudConfig<
-      Categoria,
-      CreateTestCategoriaDto,
-      UpdateTestCategoriaDto
+      TestItem,
+      CreateTestItemDto,
+      UpdateTestItemDto
     >,
   ) {
     super(deps, config);
@@ -81,7 +95,7 @@ class TestCategoriaService extends CrudService<
 
   protected override async syncRelations(
     id: string,
-    input: CreateTestCategoriaDto | UpdateTestCategoriaDto,
+    input: CreateTestItemDto | UpdateTestItemDto,
     ctx: unknown,
   ): Promise<void> {
     if (this.testSyncRelationsMock) {
@@ -103,7 +117,7 @@ describe('CrudService', () => {
   let maskService: MaskService;
   let deps: CrudDeps;
 
-  let service: TestCategoriaService;
+  let service: TestItemService;
 
   const defaultUser: AuthenticatedUser = {
     id: '11111111-1111-1111-1111-111111111111',
@@ -112,14 +126,14 @@ describe('CrudService', () => {
   };
 
   const config: CrudConfig<
-    Categoria,
-    CreateTestCategoriaDto,
-    UpdateTestCategoriaDto
+    TestItem,
+    CreateTestItemDto,
+    UpdateTestItemDto
   > = {
-    resource: 'categorias',
-    entity: Categoria,
-    createDto: CreateTestCategoriaDtoClass,
-    updateDto: UpdateTestCategoriaDtoClass,
+    resource: 'items',
+    entity: TestItem,
+    createDto: CreateTestItemDtoClass,
+    updateDto: UpdateTestItemDtoClass,
     filters: {
       nome: { type: 'string', operators: ['eq', 'like'] },
       ativo: { type: 'boolean', operators: ['eq'] },
@@ -135,12 +149,8 @@ describe('CrudService', () => {
     dataSource = new DataSource({
       type: 'sqlite',
       database: ':memory:',
-      entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao, Categoria],
-      migrations: [
-        join(__dirname, '..', '..', 'database', 'migrations', '*{.ts,.js}'),
-      ],
-      synchronize: false,
-      migrationsRun: true,
+      entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao, TestItem],
+      synchronize: true,
       logging: false,
     });
     await dataSource.initialize();
@@ -157,7 +167,7 @@ describe('CrudService', () => {
       maskService,
     );
 
-    service = new TestCategoriaService(deps, { ...config });
+    service = new TestItemService(deps, { ...config });
   });
 
   afterEach(async () => {
@@ -207,7 +217,7 @@ describe('CrudService', () => {
         service.create({ nome: 'Will Fail' }, defaultUser),
       ).rejects.toThrow('Erro de validação');
 
-      const count = await dataSource.getRepository(Categoria).count();
+      const count = await dataSource.getRepository(TestItem).count();
       expect(count).toBe(0);
     });
 
@@ -230,7 +240,7 @@ describe('CrudService', () => {
         service.create({ nome: 'Cat Rollback' }, defaultUser),
       ).rejects.toThrow('After hook failed');
 
-      const count = await dataSource.getRepository(Categoria).count();
+      const count = await dataSource.getRepository(TestItem).count();
       expect(count).toBe(0);
     });
 
@@ -483,7 +493,7 @@ describe('CrudService', () => {
 
       // Simulate a concurrent update in another connection changing the version directly in DB
       await dataSource
-        .getRepository(Categoria)
+        .getRepository(TestItem)
         .update({ id: created.id }, { version: 99 });
 
       await expectAsyncBusinessError(
@@ -537,7 +547,7 @@ describe('CrudService', () => {
       ).rejects.toThrow('Sync failed');
 
       const reloaded = await dataSource
-        .getRepository(Categoria)
+        .getRepository(TestItem)
         .findOneBy({ id: created.id });
       expect(reloaded?.nome).toBe('Before Rollback');
     });
@@ -545,7 +555,7 @@ describe('CrudService', () => {
     it('should run validators with ctx.existing populated', async () => {
       const created = await service.create({ nome: 'Existing' }, defaultUser);
 
-      let existingSeenInValidator: Categoria | null = null;
+      let existingSeenInValidator: TestItem | null = null;
       service.addValidator('update', (ctx) => {
         existingSeenInValidator = ctx.existing;
       });
@@ -557,7 +567,7 @@ describe('CrudService', () => {
       );
 
       expect(existingSeenInValidator).toBeDefined();
-      expect((existingSeenInValidator as unknown as Categoria).nome).toBe(
+      expect((existingSeenInValidator as unknown as TestItem).nome).toBe(
         'Existing',
       );
     });
@@ -592,7 +602,7 @@ describe('CrudService', () => {
       );
 
       const inDb = await dataSource
-        .getRepository(Categoria)
+        .getRepository(TestItem)
         .findOneBy({ id: created.id });
       expect(inDb?.valor).toBe(777);
     });
@@ -608,7 +618,7 @@ describe('CrudService', () => {
       await service.remove(created.id, 1, defaultUser);
 
       const inDb = await dataSource
-        .getRepository(Categoria)
+        .getRepository(TestItem)
         .findOne({ where: { id: created.id }, withDeleted: true });
 
       expect(inDb?.deletedAt).not.toBeNull();
@@ -617,7 +627,7 @@ describe('CrudService', () => {
     });
 
     it('should hard delete when deleteMode is hard', async () => {
-      const hardService = new TestCategoriaService(deps, {
+      const hardService = new TestItemService(deps, {
         ...config,
         deleteMode: 'hard',
       });
@@ -629,7 +639,7 @@ describe('CrudService', () => {
       await hardService.remove(created.id, 1, defaultUser);
 
       const inDb = await dataSource
-        .getRepository(Categoria)
+        .getRepository(TestItem)
         .findOne({ where: { id: created.id }, withDeleted: true });
 
       expect(inDb).toBeNull();
@@ -647,14 +657,14 @@ describe('CrudService', () => {
     it('should run validators with ctx.existing', async () => {
       const created = await service.create({ nome: 'Del Val' }, defaultUser);
 
-      let validatorSawExisting: Categoria | null = null;
+      let validatorSawExisting: TestItem | null = null;
       service.addValidator('remove', (ctx) => {
         validatorSawExisting = ctx.existing;
       });
 
       await service.remove(created.id, 1, defaultUser);
       expect(validatorSawExisting).toBeDefined();
-      expect((validatorSawExisting as unknown as Categoria).nome).toBe(
+      expect((validatorSawExisting as unknown as TestItem).nome).toBe(
         'Del Val',
       );
     });
@@ -674,7 +684,7 @@ describe('CrudService', () => {
       );
 
       const inDb = await dataSource
-        .getRepository(Categoria)
+        .getRepository(TestItem)
         .findOneBy({ id: created.id });
       expect(inDb?.deletedAt).toBeNull();
     });

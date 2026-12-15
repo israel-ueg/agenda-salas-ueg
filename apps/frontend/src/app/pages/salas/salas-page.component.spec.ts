@@ -19,7 +19,6 @@ describe('SalasPageComponent', () => {
   const sampleSala: SalaDto = {
     id: 's-1',
     nome: 'Sala 101',
-    bloco: 'Bloco A',
     tipo: 'Sala de aula',
     capacidade: 40,
     recursos: ['Projetor', 'Ar-condicionado'],
@@ -85,7 +84,6 @@ describe('SalasPageComponent', () => {
     const columnKeys = config.columns.map((c) => c.key);
     expect(columnKeys).toEqual([
       'nome',
-      'bloco',
       'tipo',
       'capacidade',
       'recursos',

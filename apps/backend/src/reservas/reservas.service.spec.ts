@@ -113,7 +113,6 @@ describe('ReservasService', () => {
     sala101 = await salaRepo.save(
       salaRepo.create({
         nome: 'Sala 101',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 40,
         recursos: ['Projetor'],
@@ -124,7 +123,6 @@ describe('ReservasService', () => {
     sala102 = await salaRepo.save(
       salaRepo.create({
         nome: 'Sala 102',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 30,
         recursos: [],
@@ -135,7 +133,6 @@ describe('ReservasService', () => {
     salaInativa = await salaRepo.save(
       salaRepo.create({
         nome: 'Sala 103',
-        bloco: 'Bloco A',
         tipo: 'Sala de aula',
         capacidade: 25,
         recursos: [],

@@ -21,10 +21,10 @@ export class SalasService extends CrudService<
     this.addBeforeHook('create', (ctx) => this.prepararDadosCreate(ctx));
 
     this.addValidator('create', (ctx) =>
-      this.validarNomeUnicoPorBlocoCreate(ctx),
+      this.validarNomeUnicoCreate(ctx),
     );
     this.addValidator('update', (ctx) =>
-      this.validarNomeUnicoPorBlocoUpdate(ctx),
+      this.validarNomeUnicoUpdate(ctx),
     );
 
     this.addValidator('update', (ctx) =>
@@ -47,23 +47,21 @@ export class SalasService extends CrudService<
     }
   }
 
-  private async validarNomeUnicoPorBlocoCreate(
+  private async validarNomeUnicoCreate(
     ctx: CrudContext<Sala, CreateSalaDto>,
   ): Promise<void> {
     const nome = ctx.input.nome?.trim();
-    const bloco = ctx.input.bloco?.trim();
-    if (!nome || !bloco) return;
+    if (!nome) return;
 
     const count = await ctx.manager.getRepository(Sala).count({
       where: {
         nome: Raw((alias) => `LOWER(${alias}) = LOWER(:nome)`, { nome }),
-        bloco: Raw((alias) => `LOWER(${alias}) = LOWER(:bloco)`, { bloco }),
       },
     });
 
     if (count > 0) {
       throw new BusinessException(
-        'Já existe uma sala ativa com este nome neste bloco',
+        'Já existe uma sala ativa com este nome',
         ERROR_CODES.SALA_NOME_EXISTS,
         HttpStatus.CONFLICT,
         'nome',
@@ -71,19 +69,14 @@ export class SalasService extends CrudService<
     }
   }
 
-  private async validarNomeUnicoPorBlocoUpdate(
+  private async validarNomeUnicoUpdate(
     ctx: CrudContext<Sala, UpdateSalaDto>,
   ): Promise<void> {
     const existing = ctx.existing;
     const nome = (ctx.input.nome ?? existing?.nome)?.trim();
-    const bloco = (ctx.input.bloco ?? existing?.bloco)?.trim();
-    if (!nome || !bloco) return;
+    if (!nome) return;
 
-    if (
-      existing &&
-      existing.nome.toLowerCase() === nome.toLowerCase() &&
-      existing.bloco.toLowerCase() === bloco.toLowerCase()
-    ) {
+    if (existing && existing.nome.toLowerCase() === nome.toLowerCase()) {
       return;
     }
 
@@ -91,14 +84,13 @@ export class SalasService extends CrudService<
     const count = await ctx.manager.getRepository(Sala).count({
       where: {
         nome: Raw((alias) => `LOWER(${alias}) = LOWER(:nome)`, { nome }),
-        bloco: Raw((alias) => `LOWER(${alias}) = LOWER(:bloco)`, { bloco }),
         id: Not(targetId),
       },
     });
 
     if (count > 0) {
       throw new BusinessException(
-        'Já existe uma sala ativa com este nome neste bloco',
+        'Já existe uma sala ativa com este nome',
         ERROR_CODES.SALA_NOME_EXISTS,
         HttpStatus.CONFLICT,
         'nome',

@@ -60,8 +60,10 @@ describe('Swagger / OpenAPI Configuration', () => {
     expect(paths).toContain('/');
 
     // Check generic CRUD paths
-    expect(paths).toContain('/categorias');
-    expect(paths).toContain('/categorias/{id}');
+    expect(paths).toContain('/salas');
+    expect(paths).toContain('/salas/{id}');
+    expect(paths).toContain('/reservas');
+    expect(paths).toContain('/reservas/{id}');
     expect(paths).toContain('/perfis');
     expect(paths).toContain('/perfis/{id}');
     expect(paths).toContain('/users');
@@ -70,20 +72,20 @@ describe('Swagger / OpenAPI Configuration', () => {
     expect(paths).toContain('/users/{id}/reset-password');
 
     // Check generic CRUD operations and OpenAPI tags
-    const categoriasGet = document.paths['/categorias']?.get;
-    expect(categoriasGet).toBeDefined();
-    expect(categoriasGet?.tags).toContain('categorias');
-    expect(categoriasGet?.summary).toBe('Listar categorias');
+    const salasGet = document.paths['/salas']?.get;
+    expect(salasGet).toBeDefined();
+    expect(salasGet?.tags).toContain('salas');
+    expect(salasGet?.summary).toBe('Listar salas');
 
-    const categoriasPost = document.paths['/categorias']?.post;
-    expect(categoriasPost).toBeDefined();
-    expect(categoriasPost?.tags).toContain('categorias');
-    expect(categoriasPost?.summary).toBe('Criar categorias');
+    const salasPost = document.paths['/salas']?.post;
+    expect(salasPost).toBeDefined();
+    expect(salasPost?.tags).toContain('salas');
+    expect(salasPost?.summary).toBe('Criar salas');
 
-    const categoriasDelete = document.paths['/categorias/{id}']?.delete;
-    expect(categoriasDelete).toBeDefined();
+    const salasDelete = document.paths['/salas/{id}']?.delete;
+    expect(salasDelete).toBeDefined();
     expect(
-      categoriasDelete?.parameters?.some(
+      salasDelete?.parameters?.some(
         (p) => 'name' in p && p.name === 'version',
       ),
     ).toBe(true);

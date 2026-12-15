@@ -11,8 +11,6 @@ import { SeedService } from './database/seed/seed.service';
 import { PermissionsModule } from './auth/permissions/permissions.module';
 import { CrudModule } from './common/crud/crud.module';
 import { PerfisModule } from './perfis/perfis.module';
-import { CategoriasModule } from './categorias/categorias.module';
-import { FilmesModule } from './filmes/filmes.module';
 import { SalasModule } from './salas/salas.module';
 import { ReservasModule } from './reservas/reservas.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -29,8 +27,6 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     PermissionsModule,
     CrudModule,
     PerfisModule,
-    CategoriasModule,
-    FilmesModule,
     SalasModule,
     ReservasModule,
     DashboardModule,

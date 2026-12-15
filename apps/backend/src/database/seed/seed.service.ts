@@ -26,7 +26,6 @@ const PROFESSOR_ROLES = [
 
 interface DemoSalaSpec {
   nome: string;
-  bloco: string;
   tipo: SalaTipo;
   capacidade: number;
   recursos: SalaRecurso[];
@@ -35,42 +34,36 @@ interface DemoSalaSpec {
 const DEMO_SALAS: readonly DemoSalaSpec[] = [
   {
     nome: 'Sala 101',
-    bloco: 'Bloco A',
     tipo: 'Sala de aula',
     capacidade: 40,
     recursos: ['Projetor', 'Ar-condicionado', 'Quadro branco'],
   },
   {
     nome: 'Sala 102',
-    bloco: 'Bloco A',
     tipo: 'Sala de aula',
     capacidade: 40,
     recursos: ['Projetor', 'Quadro branco'],
   },
   {
     nome: 'Lab 1',
-    bloco: 'Bloco B',
     tipo: 'Laboratório de informática',
     capacidade: 30,
     recursos: ['Computadores', 'Projetor', 'Ar-condicionado'],
   },
   {
     nome: 'Lab 2',
-    bloco: 'Bloco B',
     tipo: 'Laboratório de informática',
     capacidade: 30,
     recursos: ['Computadores', 'Projetor', 'Ar-condicionado'],
   },
   {
     nome: 'Auditório',
-    bloco: 'Bloco C',
     tipo: 'Auditório',
     capacidade: 120,
     recursos: ['Projetor', 'Ar-condicionado', 'Caixa de som', 'Acessibilidade'],
   },
   {
     nome: 'Sala de Reuniões',
-    bloco: 'Bloco A',
     tipo: 'Sala de reunião',
     capacidade: 12,
     recursos: ['Projetor', 'Ar-condicionado'],
@@ -243,13 +236,12 @@ export class SeedService implements OnApplicationBootstrap {
 
     for (const spec of DEMO_SALAS) {
       let sala = await salaRepo.findOne({
-        where: { nome: spec.nome, bloco: spec.bloco, deletedAt: IsNull() },
+        where: { nome: spec.nome, deletedAt: IsNull() },
       });
       if (!sala) {
         sala = await salaRepo.save(
           salaRepo.create({
             nome: spec.nome,
-            bloco: spec.bloco,
             tipo: spec.tipo,
             capacidade: spec.capacidade,
             recursos: [...spec.recursos],

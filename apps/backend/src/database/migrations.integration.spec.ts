@@ -4,8 +4,6 @@ import { User } from '../users/entities/user.entity';
 import { Perfil } from '../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entity';
-import { Categoria } from '../categorias/entities/categoria.entity';
-import { Filme } from '../filmes/entities/filme.entity';
 import { Sala } from '../salas/entities/sala.entity';
 import { Reserva } from '../reservas/entities/reserva.entity';
 
@@ -21,8 +19,6 @@ describe('Database Migrations Integration', () => {
         Perfil,
         Funcionalidade,
         FuncionalidadeAcao,
-        Categoria,
-        Filme,
         Sala,
         Reserva,
       ],
@@ -42,7 +38,7 @@ describe('Database Migrations Integration', () => {
 
   it('should apply all migrations on an empty in-memory database', async () => {
     const executedMigrations = await dataSource.runMigrations();
-    expect(executedMigrations.length).toBe(5);
+    expect(executedMigrations.length).toBe(6);
     expect(executedMigrations[0].name).toContain('InitialSchema');
     expect(executedMigrations[1].name).toContain(
       'CreateFuncionalidadesAndAcoes',
@@ -52,22 +48,22 @@ describe('Database Migrations Integration', () => {
     );
     expect(executedMigrations[3].name).toContain('CreateSalas');
     expect(executedMigrations[4].name).toContain('CreateReservas');
+    expect(executedMigrations[5].name).toContain(
+      'CleanupFilmesCategoriasAndSalaBloco',
+    );
   });
 
-  it('should create tables users, perfis, users_perfis, categorias, funcionalidades, funcionalidades_acoes, perfis_funcionalidades_acoes, filmes and filmes_categorias', async () => {
+  it('should keep active tables without legacy filmes, categorias, or salas.bloco', async () => {
     await dataSource.runMigrations();
     const queryRunner = dataSource.createQueryRunner();
 
     const tables = [
       'users',
       'perfis',
-      'categorias',
       'users_perfis',
       'funcionalidades',
       'funcionalidades_acoes',
       'perfis_funcionalidades_acoes',
-      'filmes',
-      'filmes_categorias',
       'salas',
       'reservas',
     ];
@@ -76,13 +72,15 @@ describe('Database Migrations Integration', () => {
       expect(tableExists).toBe(true);
     }
 
+    for (const legacyTable of ['categorias', 'filmes', 'filmes_categorias']) {
+      expect(await queryRunner.hasTable(legacyTable)).toBe(false);
+    }
+
     for (const table of [
       'users',
       'perfis',
-      'categorias',
       'funcionalidades',
       'funcionalidades_acoes',
-      'filmes',
       'salas',
       'reservas',
     ]) {
@@ -95,21 +93,9 @@ describe('Database Migrations Integration', () => {
       expect(columns?.findColumnByName('ultimoUsuarioId')).toBeDefined();
     }
 
-    const filmesTable = await queryRunner.getTable('filmes');
-    expect(filmesTable?.findColumnByName('titulo')).toBeDefined();
-    expect(filmesTable?.findColumnByName('ano')).toBeDefined();
-    expect(filmesTable?.findColumnByName('diretor')).toBeDefined();
-    expect(filmesTable?.findColumnByName('duracao')).toBeDefined();
-    expect(filmesTable?.findColumnByName('sinopse')).toBeDefined();
-    expect(filmesTable?.findColumnByName('generos')).toBeDefined();
-    expect(filmesTable?.findColumnByName('ativo')).toBeDefined();
-
-    const filmesCategoriasTable =
-      await queryRunner.getTable('filmes_categorias');
-    expect(filmesCategoriasTable?.findColumnByName('filme_id')).toBeDefined();
-    expect(
-      filmesCategoriasTable?.findColumnByName('categoria_id'),
-    ).toBeDefined();
+    const salasTable = await queryRunner.getTable('salas');
+    expect(salasTable?.findColumnByName('nome')).toBeDefined();
+    expect(salasTable?.findColumnByName('bloco')).toBeUndefined();
 
     const perfilTable = await queryRunner.getTable('perfis');
     expect(perfilTable?.findColumnByName('roles')).toBeUndefined();
@@ -119,6 +105,7 @@ describe('Database Migrations Integration', () => {
 
   it('should revert all migrations cleanly', async () => {
     await dataSource.runMigrations();
+    await dataSource.undoLastMigration(); // Undo CleanupFilmesCategoriasAndSalaBloco
     await dataSource.undoLastMigration(); // Undo CreateReservas
     await dataSource.undoLastMigration(); // Undo CreateSalas
     await dataSource.undoLastMigration(); // Undo CreateFilmesAndFilmesCategorias
@@ -146,39 +133,19 @@ describe('Database Migrations Integration', () => {
     await queryRunner.release();
   });
 
-  it('should reject two active categorias with the same nome (partial unique index)', async () => {
-    await dataSource.runMigrations();
-    const categoriaRepo = dataSource.getRepository(Categoria);
-
-    const c1 = categoriaRepo.create({
-      nome: 'Eletrônicos',
-      ativo: true,
-      valor: 1000,
-    });
-    await categoriaRepo.save(c1);
-
-    const c2 = categoriaRepo.create({
-      nome: 'Eletrônicos',
-      ativo: true,
-      valor: 2000,
-    });
-
-    await expect(categoriaRepo.save(c2)).rejects.toThrow();
-  });
-
   it('should reject two active funcionalidades with the same nome, but allow reusing after soft-delete', async () => {
     await dataSource.runMigrations();
     const repo = dataSource.getRepository(Funcionalidade);
 
-    const f1 = repo.create({ nome: 'categorias' });
+    const f1 = repo.create({ nome: 'salas' });
     await repo.save(f1);
 
-    const f2 = repo.create({ nome: 'categorias' });
+    const f2 = repo.create({ nome: 'salas' });
     await expect(repo.save(f2)).rejects.toThrow();
 
     await repo.softRemove(f1);
 
-    const f3 = repo.create({ nome: 'categorias' });
+    const f3 = repo.create({ nome: 'salas' });
     const saved = await repo.save(f3);
     expect(saved.id).toBeDefined();
     expect(saved.id).not.toBe(f1.id);
@@ -189,7 +156,7 @@ describe('Database Migrations Integration', () => {
     const funcRepo = dataSource.getRepository(Funcionalidade);
     const acaoRepo = dataSource.getRepository(FuncionalidadeAcao);
 
-    const func = await funcRepo.save(funcRepo.create({ nome: 'categorias' }));
+    const func = await funcRepo.save(funcRepo.create({ nome: 'salas' }));
 
     const a1 = await acaoRepo.save(
       acaoRepo.create({ funcionalidadeId: func.id, acao: 'create' }),
@@ -206,55 +173,12 @@ describe('Database Migrations Integration', () => {
     expect(saved.id).not.toBe(a1.id);
   });
 
-  it('should reject duplicate active (titulo, ano) on filmes, but allow reusing after soft-delete', async () => {
-    await dataSource.runMigrations();
-    const repo = dataSource.getRepository(Filme);
-
-    const f1 = repo.create({
-      titulo: 'Interestelar',
-      ano: 2014,
-      diretor: 'Christopher Nolan',
-      duracao: 169,
-      sinopse: '<p>Sinopse Interestelar</p>',
-      generos: ['Ficção Científica', 'Drama'],
-      ativo: true,
-    });
-    await repo.save(f1);
-
-    const f2 = repo.create({
-      titulo: 'Interestelar',
-      ano: 2014,
-      diretor: 'Outro Diretor',
-      duracao: 120,
-      sinopse: '<p>Outra Sinopse</p>',
-      generos: ['Ficção Científica'],
-      ativo: true,
-    });
-    await expect(repo.save(f2)).rejects.toThrow();
-
-    await repo.softRemove(f1);
-
-    const f3 = repo.create({
-      titulo: 'Interestelar',
-      ano: 2014,
-      diretor: 'Outro Diretor',
-      duracao: 120,
-      sinopse: '<p>Outra Sinopse</p>',
-      generos: ['Ficção Científica'],
-      ativo: true,
-    });
-    const saved = await repo.save(f3);
-    expect(saved.id).toBeDefined();
-    expect(saved.id).not.toBe(f1.id);
-  });
-
-  it('should reject duplicate active (nome, bloco) on salas, but allow reusing after soft-delete', async () => {
+  it('should reject duplicate active nome on salas, but allow reusing after soft-delete', async () => {
     await dataSource.runMigrations();
     const repo = dataSource.getRepository(Sala);
 
     const s1 = repo.create({
       nome: 'Sala 101',
-      bloco: 'Bloco A',
       tipo: 'Sala de aula',
       capacidade: 40,
       recursos: ['Projetor'],
@@ -265,7 +189,6 @@ describe('Database Migrations Integration', () => {
 
     const s2 = repo.create({
       nome: 'Sala 101',
-      bloco: 'Bloco A',
       tipo: 'Sala de aula',
       capacidade: 35,
       recursos: [],
@@ -278,7 +201,6 @@ describe('Database Migrations Integration', () => {
 
     const s3 = repo.create({
       nome: 'Sala 101',
-      bloco: 'Bloco A',
       tipo: 'Sala de aula',
       capacidade: 35,
       recursos: [],

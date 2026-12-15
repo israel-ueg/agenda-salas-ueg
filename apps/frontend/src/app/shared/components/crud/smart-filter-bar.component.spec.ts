@@ -361,22 +361,13 @@ describe('SmartFilterBarComponent', () => {
     ]);
   });
 
-  it('should exclude bloco from quick filters, advanced filters, and adjust remaining grid columns', () => {
+  it('should render quick filters and adjust grid columns for 2 fields', () => {
     const salasConfig: SearchFilterConfigDto = {
       resource: 'salas',
       fields: [
         {
           field: 'nome',
           label: 'Nome',
-          type: 'string',
-          controlType: 'text',
-          operators: ['eq', 'like'],
-          defaultOperator: 'like',
-          quickFilter: true,
-        },
-        {
-          field: 'bloco',
-          label: 'Bloco',
           type: 'string',
           controlType: 'text',
           operators: ['eq', 'like'],
@@ -401,7 +392,6 @@ describe('SmartFilterBarComponent', () => {
 
     expect(host.querySelector('[data-testid="quick-filter-nome"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="quick-filter-tipo"]')).not.toBeNull();
-    expect(host.querySelector('[data-testid="quick-filter-bloco"]')).toBeNull();
     expect(component.quickGridClass()).toContain('sm:grid-cols-2');
 
     const toggleAdvBtn = host.querySelector(

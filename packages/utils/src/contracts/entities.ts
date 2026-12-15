@@ -10,66 +10,8 @@ export interface PerfilDto {
   ultimoUsuarioId: string | null;
 }
 
-export interface CategoriaDto {
-  id: string;
-  nome: string;
-  ativo: boolean;
-  valor: number | null;
-  version: number;
-  createdAt: string;
-  updatedAt: string;
-  ultimoUsuarioId: string | null;
-}
-
-export interface UserDto {
-  id: string;
-  email: string;
-  nome: string;
-  ativo: boolean;
-  perfis: PerfilDto[];
-  version: number;
-  createdAt: string;
-  updatedAt: string;
-  ultimoUsuarioId: string | null;
-}
-
 export interface UserRolesResponse {
   roles: string[];
-}
-
-export const FILME_GENEROS = [
-  "Ação",
-  "Aventura",
-  "Animação",
-  "Comédia",
-  "Crime",
-  "Documentário",
-  "Drama",
-  "Fantasia",
-  "Ficção Científica",
-  "Musical",
-  "Romance",
-  "Suspense",
-  "Terror",
-] as const;
-
-export type FilmeGenero = (typeof FILME_GENEROS)[number];
-
-export interface FilmeDto {
-  id: string;
-  titulo: string;
-  ano: number;
-  diretor: string;
-  duracao: number;
-  sinopse: string;
-  generos: string[];
-  ativo: boolean;
-  categorias: CategoriaDto[];
-  categoriaIds: string[];
-  version: number;
-  createdAt: string;
-  updatedAt: string;
-  ultimoUsuarioId: string | null;
 }
 
 export const SALA_TIPOS = [
@@ -134,7 +76,6 @@ export const HORARIOS_RESERVA: readonly string[] = gerarHorarios(
 export interface SalaDto {
   id: string;
   nome: string;
-  bloco: string;
   tipo: SalaTipo;
   capacidade: number;
   recursos: SalaRecurso[];
@@ -148,7 +89,7 @@ export interface SalaDto {
 export interface ReservaDto {
   id: string;
   salaId: string;
-  sala?: Pick<SalaDto, "id" | "nome" | "bloco" | "capacidade">;
+  sala?: Pick<SalaDto, "id" | "nome" | "capacidade">;
   solicitanteId: string;
   solicitanteNome: string;
   data: string;

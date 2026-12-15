@@ -78,7 +78,7 @@ export class AuthController {
         roles: {
           type: 'array',
           items: { type: 'string' },
-          example: ['categorias:read', 'users:read'],
+          example: ['salas:read', 'users:read'],
         },
       },
     },

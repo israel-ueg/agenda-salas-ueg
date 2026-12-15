@@ -10,7 +10,7 @@ import { FuncionalidadeAcao } from './funcionalidade-acao.entity';
 })
 export class Funcionalidade extends BaseEntity {
   @ApiProperty({
-    example: 'categorias',
+    example: 'salas',
     description: 'Nome da funcionalidade no catálogo de permissões',
   })
   @Column({ type: 'varchar', length: 100 })

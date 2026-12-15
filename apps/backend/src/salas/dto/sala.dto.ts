@@ -26,7 +26,7 @@ export class CreateSalaDto {
   })
   @ApiProperty({
     example: 'Sala 101',
-    description: 'Nome da sala ou laboratório (único por bloco)',
+    description: 'Nome único da sala ou laboratório',
     maxLength: 100,
   })
   @IsString()
@@ -38,29 +38,10 @@ export class CreateSalaDto {
   nome!: string;
 
   @FormFieldMeta({
-    label: 'Bloco',
-    inputType: 'text',
-    placeholder: 'Ex: Bloco A',
-    order: 2,
-  })
-  @ApiProperty({
-    example: 'Bloco A',
-    description: 'Bloco onde a sala está localizada',
-    maxLength: 50,
-  })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(50)
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
-  bloco!: string;
-
-  @FormFieldMeta({
     label: 'Tipo',
     inputType: 'select',
     optionsStatic: SALA_TIPOS.map((t) => ({ label: t, value: t })),
-    order: 3,
+    order: 2,
   })
   @ApiProperty({
     example: 'Sala de aula',
@@ -78,7 +59,7 @@ export class CreateSalaDto {
     label: 'Capacidade',
     inputType: 'number',
     placeholder: 'Ex: 40',
-    order: 4,
+    order: 3,
   })
   @ApiProperty({
     example: 40,
@@ -95,7 +76,7 @@ export class CreateSalaDto {
     label: 'Recursos',
     inputType: 'multiselect',
     optionsStatic: SALA_RECURSOS.map((r) => ({ label: r, value: r })),
-    order: 5,
+    order: 4,
   })
   @ApiPropertyOptional({
     example: ['Projetor', 'Ar-condicionado'],
@@ -115,7 +96,7 @@ export class CreateSalaDto {
     label: 'Observações',
     inputType: 'text',
     placeholder: 'Ex: Possui acesso por rampa no térreo',
-    order: 6,
+    order: 5,
   })
   @ApiPropertyOptional({
     example: 'Possui acesso por rampa no térreo',
@@ -136,7 +117,7 @@ export class CreateSalaDto {
   @FormFieldMeta({
     label: 'Sala Ativa',
     inputType: 'boolean',
-    order: 7,
+    order: 6,
   })
   @ApiPropertyOptional({
     example: true,

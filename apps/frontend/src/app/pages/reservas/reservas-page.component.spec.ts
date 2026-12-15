@@ -24,7 +24,6 @@ describe('ReservasPageComponent', () => {
     sala: {
       id: 's-1',
       nome: 'Sala 101',
-      bloco: 'Bloco A',
       capacidade: 40,
     },
     solicitanteId: 'u-1',
