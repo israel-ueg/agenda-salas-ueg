@@ -60,9 +60,9 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
               />
               <div class="flex items-center justify-between gap-2 mt-1.5 min-h-[16px]">
                 @if (errorMsg()) {
-                  <span class="text-[11px] font-medium text-[#E11D48]">{{ errorMsg() }}</span>
+                  <span class="text-xs font-medium text-[#E11D48]">{{ errorMsg() }}</span>
                 }
-                <a routerLink="/forgot-password" class="text-[11px] font-medium text-[#4F46E5] hover:text-[#4338CA] ml-auto">
+                <a routerLink="/forgot-password" class="text-xs font-medium text-[#4F46E5] hover:text-[#4338CA] ml-auto">
                   Esqueceu a senha?
                 </a>
               </div>
