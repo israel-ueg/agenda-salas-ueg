@@ -1,13 +1,13 @@
 @if (config(); as cfg) {
-  <div class="p-4 sm:p-6 max-w-7xl mx-auto flex flex-col gap-4">
+  <div class="p-6 max-w-6xl mx-auto space-y-5 font-sans text-[#0F172A]">
     <!-- Cabeçalho da Página -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex flex-col gap-1">
-        <h1 class="text-2xl font-bold text-foreground tracking-tight">
+      <div>
+        <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">
           {{ cfg.title }}
         </h1>
         @if (cfg.subtitle) {
-          <p class="text-sm text-muted-foreground">{{ cfg.subtitle }}</p>
+          <p class="text-xs text-[#64748B] mt-1">{{ cfg.subtitle }}</p>
         }
       </div>
 
@@ -27,11 +27,9 @@
         @if (canCreate()) {
           <button
             type="button"
-            ui-button
-            variant="default"
             data-testid="crud-page-create-btn"
             (click)="openCreateModal()"
-            class="gap-2"
+            class="h-10 px-4 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-lg shadow-xs transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
           >
             <span>+ {{ createButtonLabel() }}</span>
           </button>
@@ -45,11 +43,11 @@
       (filterChange)="onFilterChange($event)"
     ></app-smart-filter-bar>
 
-    <!-- Tabela de Dados e Paginador -->
-    <div class="flex flex-col">
+    <!-- Card Unificado de Tabela + Paginação -->
+    <div class="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
       <ui-data-table
         [dataSource]="dataSource()"
-        [emptyTitle]="'Nenhum(a) ' + cfg.entityLabel.toLowerCase() + ' encontrado(a)'"
+        [emptyTitle]="cfg.emptyTitle || 'Nenhum(a) ' + cfg.entityLabel.toLowerCase() + ' encontrado(a)'"
       ></ui-data-table>
 
       <ui-paginator [dataSource]="paginatorDataSource()"></ui-paginator>

@@ -3,17 +3,17 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../utils/cn.util';
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
-        secondary: 'border-transparent bg-muted text-muted-foreground hover:bg-muted/80',
-        destructive: 'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
-        outline: 'text-foreground',
-        success: 'border-transparent bg-success text-success-foreground hover:bg-success/80',
-        warning: 'border-transparent bg-warning text-warning-foreground hover:bg-warning/80',
-        info: 'border-transparent bg-info text-info-foreground hover:bg-info/80',
+        default: 'border-transparent bg-[#4F46E5] text-white',
+        secondary: 'border-transparent bg-[#F1F5F9] text-[#475569]',
+        destructive: 'border-transparent bg-[#FFF1F2] text-[#E11D48]',
+        outline: 'border-[#E2E8F0] bg-white text-[#334155]',
+        success: 'border-transparent bg-[#ECFDF5] text-[#059669]',
+        warning: 'border-transparent bg-[#FFFBEB] text-[#D97706]',
+        info: 'border-transparent bg-[#EEF2FF] text-[#4F46E5]',
       },
     },
     defaultVariants: {

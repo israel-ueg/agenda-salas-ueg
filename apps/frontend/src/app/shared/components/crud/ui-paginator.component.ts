@@ -5,13 +5,12 @@ import {
   input,
   output,
 } from '@angular/core';
-import { ButtonComponent } from '../ui/button.component';
 import { CrudTableDataSource } from './crud-table-data-source';
 
 @Component({
   selector: 'ui-paginator',
   standalone: true,
-  imports: [ButtonComponent],
+  imports: [],
   templateUrl: './ui-paginator.component.html',
   styleUrl: './ui-paginator.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

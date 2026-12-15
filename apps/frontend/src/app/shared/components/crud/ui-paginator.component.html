@@ -1,23 +1,21 @@
 <div
-  class="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 bg-card border-t border-border text-sm text-muted-foreground"
+  class="px-5 py-3.5 bg-white border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#64748B]"
 >
-  <div class="flex items-center gap-4">
-    <span data-testid="paginator-range-text" class="text-xs sm:text-sm">
-      Exibindo <strong class="text-foreground">{{ startItem() }}</strong> a
-      <strong class="text-foreground">{{ endItem() }}</strong> de
-      <strong class="text-foreground">{{ effectiveTotal() }}</strong> registros
+  <div class="flex flex-wrap items-center gap-4">
+    <span data-testid="paginator-range-text">
+      Exibindo <strong class="font-semibold text-[#0F172A]">{{ startItem() }}</strong> a
+      <strong class="font-semibold text-[#0F172A]">{{ endItem() }}</strong> de
+      <strong class="font-semibold text-[#0F172A]">{{ effectiveTotal() }}</strong> registros
     </span>
 
     <div class="flex items-center gap-2">
-      <label for="paginator-limit" class="text-xs whitespace-nowrap"
-        >Itens por página:</label
-      >
+      <label for="paginator-limit" class="whitespace-nowrap">Itens por página:</label>
       <select
         id="paginator-limit"
         data-testid="paginator-limit-select"
         [value]="effectiveLimit()"
         (change)="onLimitSelect($event)"
-        class="h-8 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="h-8 px-2 bg-white border border-[#CBD5E1] rounded-lg text-xs text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
       >
         @for (size of effectivePageSizeOptions(); track size) {
           <option [value]="size" [selected]="size === effectiveLimit()">
@@ -28,28 +26,24 @@
     </div>
   </div>
 
-  <div class="flex items-center gap-1">
+  <div class="flex items-center gap-1.5">
     <button
       type="button"
-      ui-button
-      variant="outline"
-      size="sm"
       data-testid="paginator-first"
       [disabled]="effectivePage() <= 1"
       (click)="goToPage(1)"
       aria-label="Primeira página"
+      class="w-8 h-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-[#475569] flex items-center justify-center transition-colors cursor-pointer"
     >
       «
     </button>
     <button
       type="button"
-      ui-button
-      variant="outline"
-      size="sm"
       data-testid="paginator-prev"
       [disabled]="effectivePage() <= 1"
       (click)="goToPage(effectivePage() - 1)"
       aria-label="Página anterior"
+      class="w-8 h-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-[#475569] flex items-center justify-center transition-colors cursor-pointer"
     >
       ‹
     </button>
@@ -57,11 +51,13 @@
     @for (pageNum of visiblePages(); track pageNum) {
       <button
         type="button"
-        ui-button
-        [variant]="pageNum === effectivePage() ? 'default' : 'outline'"
-        size="sm"
         [attr.data-testid]="'paginator-page-' + pageNum"
         (click)="goToPage(pageNum)"
+        [class]="
+          pageNum === effectivePage()
+            ? 'w-8 h-8 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center shadow-xs cursor-pointer'
+            : 'w-8 h-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-xs font-medium text-[#475569] flex items-center justify-center transition-colors cursor-pointer'
+        "
       >
         {{ pageNum }}
       </button>
@@ -69,25 +65,21 @@
 
     <button
       type="button"
-      ui-button
-      variant="outline"
-      size="sm"
       data-testid="paginator-next"
       [disabled]="effectivePage() >= totalPages()"
       (click)="goToPage(effectivePage() + 1)"
       aria-label="Próxima página"
+      class="w-8 h-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-[#475569] flex items-center justify-center transition-colors cursor-pointer"
     >
       ›
     </button>
     <button
       type="button"
-      ui-button
-      variant="outline"
-      size="sm"
       data-testid="paginator-last"
       [disabled]="effectivePage() >= totalPages()"
       (click)="goToPage(totalPages())"
       aria-label="Última página"
+      class="w-8 h-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-[#475569] flex items-center justify-center transition-colors cursor-pointer"
     >
       »
     </button>

@@ -46,6 +46,7 @@ export interface CrudPageConfig<
   title: string;
   subtitle?: string;
   entityLabel: string;
+  emptyTitle?: string;
   resource: string;
   service: GenericCrudService<E>;
   columns: TableColumnDef<E>[];

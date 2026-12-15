@@ -40,6 +40,7 @@ export class ReservasPageComponent {
     title: 'Reservas de Salas',
     subtitle: 'Consulte a agenda, reserve espaços disponíveis e gerencie seus horários.',
     entityLabel: 'Reserva',
+    emptyTitle: 'Nenhuma reserva encontrada',
     resource: 'reservas',
     service: this.reservasService,
     initialSorts: [

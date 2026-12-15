@@ -1,161 +1,85 @@
 @if (config(); as cfg) {
-  <div class="bg-card border border-border rounded-xl p-3 sm:p-4 shadow-xs flex flex-col gap-3 sm:gap-4">
+  <div class="bg-white border border-[#E2E8F0] rounded-2xl p-5">
     <!-- Barra Principal (Filtros Rápidos) -->
-    <div class="flex flex-wrap items-end gap-3">
-      @for (field of quickFields(); track field.field) {
-        @switch (field.controlType) {
-          @case ('text') {
-            <div class="flex flex-col gap-1 w-full sm:w-auto sm:min-w-[200px] sm:flex-1">
-              <label
-                [for]="'qf-' + field.field"
-                class="text-xs font-medium text-muted-foreground"
-              >
-                {{ field.label }}
-              </label>
-              <div class="relative">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+        @for (field of quickFields(); track field.field) {
+          @switch (field.controlType) {
+            @case ('text') {
+              <div>
+                <label
+                  [for]="'qf-' + field.field"
+                  class="block text-xs font-semibold text-[#334155] mb-1.5"
+                >
+                  {{ field.label }}
+                </label>
+                <div class="relative">
+                  <input
+                    [id]="'qf-' + field.field"
+                    type="text"
+                    [placeholder]="field.placeholder || 'Buscar por ' + field.label.toLowerCase() + '...'"
+                    [value]="getQuickValue(field.field)"
+                    [attr.data-testid]="'quick-filter-' + field.field"
+                    (input)="onQuickInputChange(field.field, $event)"
+                    (keydown.enter)="onSearch()"
+                    class="w-full h-10 pl-9 pr-3 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition-all"
+                  />
+                  <svg
+                    class="w-4 h-4 text-[#94A3B8] absolute left-3 top-3 pointer-events-none"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"
+                    />
+                  </svg>
+                </div>
+              </div>
+            }
+
+            @case ('date') {
+              <div>
+                <label
+                  [for]="'qf-' + field.field"
+                  class="block text-xs font-semibold text-[#334155] mb-1.5"
+                >
+                  {{ field.label }}
+                </label>
                 <input
                   [id]="'qf-' + field.field"
-                  type="text"
-                  [placeholder]="field.placeholder || 'Buscar por ' + field.label.toLowerCase() + '...'"
+                  type="date"
                   [value]="getQuickValue(field.field)"
                   [attr.data-testid]="'quick-filter-' + field.field"
                   (input)="onQuickInputChange(field.field, $event)"
+                  (change)="onQuickInputChange(field.field, $event)"
                   (keydown.enter)="onSearch()"
-                  class="flex h-10 w-full rounded-md border border-border bg-background pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="w-full h-10 px-3 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition-all"
                 />
-                <svg
-                  class="w-4 h-4 text-muted-foreground absolute left-3 top-3 pointer-events-none"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"
-                  />
-                </svg>
               </div>
-            </div>
-          }
+            }
 
-          @case ('date') {
-            <div class="flex flex-col gap-1 w-full sm:w-auto sm:min-w-[170px]">
-              <label
-                [for]="'qf-' + field.field"
-                class="text-xs font-medium text-muted-foreground"
-              >
-                {{ field.label }}
-              </label>
-              <input
-                [id]="'qf-' + field.field"
-                type="date"
-                [value]="getQuickValue(field.field)"
-                [attr.data-testid]="'quick-filter-' + field.field"
-                (input)="onQuickInputChange(field.field, $event)"
-                (change)="onQuickInputChange(field.field, $event)"
-                (keydown.enter)="onSearch()"
-                class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </div>
-          }
-
-          @case ('select') {
-            <div class="flex flex-col gap-1 w-full sm:w-auto sm:min-w-[170px]">
-              <label
-                [for]="'qf-' + field.field"
-                class="text-xs font-medium text-muted-foreground"
-              >
-                {{ field.label }}
-              </label>
-              <select
-                [id]="'qf-' + field.field"
-                [value]="getQuickValue(field.field)"
-                [attr.data-testid]="'quick-filter-' + field.field"
-                (change)="onQuickSelectChange(field.field, $event)"
-                class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <option value="">Todos</option>
-                @for (opt of getFieldOptions(field); track opt.value) {
-                  <option [value]="opt.value" [selected]="String(opt.value) === getQuickValue(field.field)">
-                    {{ opt.label }}
-                  </option>
-                }
-              </select>
-            </div>
-          }
-
-          @case ('boolean') {
-            <div class="flex flex-col gap-1 w-full sm:w-auto sm:min-w-[150px]">
-              <label
-                [for]="'qf-' + field.field"
-                class="text-xs font-medium text-muted-foreground"
-              >
-                {{ field.label }}
-              </label>
-              <select
-                [id]="'qf-' + field.field"
-                [value]="getQuickValue(field.field)"
-                [attr.data-testid]="'quick-filter-' + field.field"
-                (change)="onQuickSelectChange(field.field, $event)"
-                class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <option value="">Todos</option>
-                @for (opt of getFieldOptions(field); track opt.value) {
-                  <option [value]="opt.value" [selected]="String(opt.value) === getQuickValue(field.field)">
-                    {{ opt.label }}
-                  </option>
-                }
-              </select>
-            </div>
-          }
-
-          @case ('master-detail') {
-            @if (field.masterDetail; as md) {
-              <!-- Select Mestre -->
-              <div class="flex flex-col gap-1 w-full sm:w-auto sm:min-w-[170px]">
+            @case ('select') {
+              <div>
                 <label
-                  [for]="'qf-master-' + field.field"
-                  class="text-xs font-medium text-muted-foreground"
-                >
-                  {{ md.parentLabel }}
-                </label>
-                <select
-                  [id]="'qf-master-' + field.field"
-                  [value]="getMasterValue(field.field)"
-                  [attr.data-testid]="'quick-filter-master-' + field.field"
-                  (change)="onMasterSelectChange(field, $event)"
-                  class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <option value="">Todos</option>
-                  @for (opt of getMasterOptions(field.field); track opt.value) {
-                    <option [value]="opt.value" [selected]="String(opt.value) === getMasterValue(field.field)">
-                      {{ opt.label }}
-                    </option>
-                  }
-                </select>
-              </div>
-
-              <!-- Select Detalhe -->
-              <div class="flex flex-col gap-1 w-full sm:w-auto sm:min-w-[170px]">
-                <label
-                  [for]="'qf-detail-' + field.field"
-                  class="text-xs font-medium text-muted-foreground"
+                  [for]="'qf-' + field.field"
+                  class="block text-xs font-semibold text-[#334155] mb-1.5"
                 >
                   {{ field.label }}
                 </label>
                 <select
-                  [id]="'qf-detail-' + field.field"
+                  [id]="'qf-' + field.field"
                   [value]="getQuickValue(field.field)"
-                  [disabled]="!getMasterValue(field.field)"
-                  [attr.data-testid]="'quick-filter-detail-' + field.field"
+                  [attr.data-testid]="'quick-filter-' + field.field"
                   (change)="onQuickSelectChange(field.field, $event)"
-                  class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="w-full h-10 px-3 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition-all"
                 >
                   <option value="">Todos</option>
-                  @for (opt of getChildOptions(field.field); track opt.value) {
+                  @for (opt of getFieldOptions(field); track opt.value) {
                     <option [value]="opt.value" [selected]="String(opt.value) === getQuickValue(field.field)">
                       {{ opt.label }}
                     </option>
@@ -163,45 +87,119 @@
                 </select>
               </div>
             }
+
+            @case ('boolean') {
+              <div>
+                <label
+                  [for]="'qf-' + field.field"
+                  class="block text-xs font-semibold text-[#334155] mb-1.5"
+                >
+                  {{ field.label }}
+                </label>
+                <select
+                  [id]="'qf-' + field.field"
+                  [value]="getQuickValue(field.field)"
+                  [attr.data-testid]="'quick-filter-' + field.field"
+                  (change)="onQuickSelectChange(field.field, $event)"
+                  class="w-full h-10 px-3 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition-all"
+                >
+                  <option value="">Todos</option>
+                  @for (opt of getFieldOptions(field); track opt.value) {
+                    <option [value]="opt.value" [selected]="String(opt.value) === getQuickValue(field.field)">
+                      {{ opt.label }}
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+
+            @case ('master-detail') {
+              @if (field.masterDetail; as md) {
+                <!-- Select Mestre -->
+                <div>
+                  <label
+                    [for]="'qf-master-' + field.field"
+                    class="block text-xs font-semibold text-[#334155] mb-1.5"
+                  >
+                    {{ md.parentLabel }}
+                  </label>
+                  <select
+                    [id]="'qf-master-' + field.field"
+                    [value]="getMasterValue(field.field)"
+                    [attr.data-testid]="'quick-filter-master-' + field.field"
+                    (change)="onMasterSelectChange(field, $event)"
+                    class="w-full h-10 px-3 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition-all"
+                  >
+                    <option value="">Todos</option>
+                    @for (opt of getMasterOptions(field.field); track opt.value) {
+                      <option [value]="opt.value" [selected]="String(opt.value) === getMasterValue(field.field)">
+                        {{ opt.label }}
+                      </option>
+                    }
+                  </select>
+                </div>
+
+                <!-- Select Detalhe -->
+                <div>
+                  <label
+                    [for]="'qf-detail-' + field.field"
+                    class="block text-xs font-semibold text-[#334155] mb-1.5"
+                  >
+                    {{ field.label }}
+                  </label>
+                  <select
+                    [id]="'qf-detail-' + field.field"
+                    [value]="getQuickValue(field.field)"
+                    [disabled]="!getMasterValue(field.field)"
+                    [attr.data-testid]="'quick-filter-detail-' + field.field"
+                    (change)="onQuickSelectChange(field.field, $event)"
+                    class="w-full h-10 px-3 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition-all"
+                  >
+                    <option value="">Todos</option>
+                    @for (opt of getChildOptions(field.field); track opt.value) {
+                      <option [value]="opt.value" [selected]="String(opt.value) === getQuickValue(field.field)">
+                        {{ opt.label }}
+                      </option>
+                    }
+                  </select>
+                </div>
+              }
+            }
           }
         }
-      }
+      </div>
 
       <!-- Botões de Ação -->
-      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:ml-auto">
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <button
           type="button"
-          ui-button
-          variant="default"
           data-testid="smart-filter-search"
           (click)="onSearch()"
-          class="flex-1 sm:flex-none"
+          class="h-10 px-4 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-lg transition-colors cursor-pointer"
         >
           Buscar
         </button>
 
         <button
           type="button"
-          ui-button
-          variant="ghost"
           data-testid="smart-filter-clear"
           (click)="onClear()"
-          class="flex-1 sm:flex-none"
+          class="h-10 px-3 text-sm font-medium text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg transition-colors cursor-pointer"
         >
           Limpar
         </button>
 
         <button
           type="button"
-          ui-button
-          variant="outline"
           data-testid="smart-filter-toggle-advanced"
           (click)="toggleAdvancedPanel()"
-          class="gap-2 w-full sm:w-auto"
+          class="h-10 px-3.5 bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-sm font-medium rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer"
         >
           <span>Filtros Avançados</span>
           @if (activeAdvancedCount() > 0) {
-            <ui-badge variant="info">{{ activeAdvancedCount() }}</ui-badge>
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2FF] text-[#4F46E5]">
+              {{ activeAdvancedCount() }}
+            </span>
           }
         </button>
       </div>
@@ -210,20 +208,18 @@
     <!-- Painel de Filtros Avançados (Expansível) -->
     @if (advancedOpen()) {
       <div
-        class="border-t border-border pt-4 flex flex-col gap-3"
+        class="border-t border-[#F1F5F9] mt-4 pt-4 flex flex-col gap-3"
         data-testid="advanced-filters-panel"
       >
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
             Condições de Busca Avançada
           </h3>
           <button
             type="button"
-            ui-button
-            variant="outline"
-            size="sm"
             data-testid="advanced-filter-add"
             (click)="addAdvancedRow()"
+            class="h-8 px-3 bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-medium rounded-lg transition-colors cursor-pointer"
           >
             + Adicionar condição
           </button>
@@ -231,13 +227,13 @@
 
         @for (row of advancedRows(); track row.id; let idx = $index) {
           @let selectedField = getFieldMeta(row.field);
-          <div class="flex flex-wrap items-center gap-2 bg-muted/20 p-2.5 rounded-lg border border-border">
+          <div class="flex flex-wrap items-center gap-2 bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0]">
             <!-- 1. Seletor de Campo -->
             <select
               [value]="row.field"
               [attr.data-testid]="'adv-field-' + idx"
               (change)="onAdvancedFieldChange(idx, $event)"
-              class="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground min-w-[160px]"
+              class="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] min-w-[160px] focus:outline-none focus:border-[#4F46E5]"
             >
               @for (f of cfg.fields; track f.field) {
                 <option [value]="f.field" [selected]="f.field === row.field">
@@ -251,7 +247,7 @@
               [value]="row.operator"
               [attr.data-testid]="'adv-operator-' + idx"
               (change)="onAdvancedOperatorChange(idx, $event)"
-              class="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground min-w-[160px]"
+              class="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] min-w-[160px] focus:outline-none focus:border-[#4F46E5]"
             >
               @if (selectedField) {
                 @for (op of selectedField.operators; track op) {
@@ -271,16 +267,16 @@
                   [value]="row.valueStart"
                   [attr.data-testid]="'adv-value-start-' + idx"
                   (input)="onAdvancedValueStartChange(idx, $event)"
-                  class="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                  class="h-9 flex-1 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
                 />
-                <span class="text-xs text-muted-foreground">até</span>
+                <span class="text-xs text-[#64748B]">até</span>
                 <input
                   [type]="getAdvancedInputType(selectedField)"
                   placeholder="Valor final"
                   [value]="row.valueEnd"
                   [attr.data-testid]="'adv-value-end-' + idx"
                   (input)="onAdvancedValueEndChange(idx, $event)"
-                  class="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                  class="h-9 flex-1 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
                 />
               </div>
             } @else if (
@@ -292,7 +288,7 @@
                 [value]="row.value"
                 [attr.data-testid]="'adv-value-' + idx"
                 (change)="onAdvancedValueChange(idx, $event)"
-                class="h-9 flex-1 min-w-[180px] rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                class="h-9 flex-1 min-w-[180px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
               >
                 <option value="">Selecione...</option>
                 @for (opt of getFieldOptions(selectedField); track opt.value) {
@@ -308,7 +304,7 @@
                 [value]="row.value"
                 [attr.data-testid]="'adv-value-' + idx"
                 (input)="onAdvancedValueChange(idx, $event)"
-                class="h-9 flex-1 min-w-[180px] rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                class="h-9 flex-1 min-w-[180px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
               />
             }
 
@@ -330,11 +326,9 @@
         <div class="flex justify-end pt-1">
           <button
             type="button"
-            ui-button
-            variant="default"
-            size="sm"
             data-testid="advanced-filter-apply"
             (click)="onSearch()"
+            class="h-9 px-4 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
           >
             Aplicar Filtros
           </button>

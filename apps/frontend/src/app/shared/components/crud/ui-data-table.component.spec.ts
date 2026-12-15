@@ -114,7 +114,7 @@ describe('UiDataTableComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should render striped rows (zebra pattern) and column headers', () => {
+  it('should render table rows and column headers', () => {
     const host = fixture.nativeElement as HTMLElement;
     const headers = Array.from(host.querySelectorAll('thead th')).map((th) =>
       th.textContent?.trim(),
@@ -126,8 +126,8 @@ describe('UiDataTableComponent', () => {
 
     const bodyRows = host.querySelectorAll('tbody tr');
     expect(bodyRows.length).toBe(2);
-    expect(bodyRows[0].className).toContain('odd:bg-background');
-    expect(bodyRows[0].className).toContain('even:bg-muted/30');
+    expect(bodyRows[0].className).toContain('border-b');
+    expect(bodyRows[0].className).toContain('hover:bg-[#F8FAFC]');
   });
 
   it('should trigger single sort on header click and multi-sort on shift+click, showing priority badges (1, 2)', () => {

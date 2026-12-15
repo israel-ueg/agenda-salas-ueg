@@ -19,7 +19,6 @@ import {
 import { environment } from '../../../../environments/environment';
 import { CrudFilterItem } from '../../../core/crud/generic-crud.service';
 import { withSkipGlobalLoading } from '../../../core/loading/loading.service';
-import { BadgeComponent } from '../ui/badge.component';
 import { ButtonComponent } from '../ui/button.component';
 
 interface AdvancedFilterRow {
@@ -46,7 +45,7 @@ const OPERATOR_LABELS: Record<FilterOperator, string> = {
 @Component({
   selector: 'app-smart-filter-bar',
   standalone: true,
-  imports: [ButtonComponent, BadgeComponent],
+  imports: [ButtonComponent],
   templateUrl: './smart-filter-bar.component.html',
   styleUrl: './smart-filter-bar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

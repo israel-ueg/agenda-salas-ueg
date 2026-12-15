@@ -1,21 +1,21 @@
 <!-- Visão Desktop: Tabela -->
-<div class="hidden md:block w-full overflow-x-auto bg-card border border-border rounded-xl shadow-xs">
-  <table class="w-full text-sm text-left text-foreground border-collapse">
-    <thead class="bg-muted/60 text-muted-foreground border-b border-border text-xs uppercase tracking-wider">
+<div class="hidden md:block w-full overflow-x-auto">
+  <table class="w-full text-sm text-left text-[#334155] border-collapse">
+    <thead class="bg-[#F8FAFC]/70 border-b border-[#E2E8F0]">
       <tr>
         @for (col of dataSource().columns(); track col.key) {
           <th
             scope="col"
-            class="px-4 py-3.5 font-semibold select-none"
+            class="px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#64748B] whitespace-nowrap select-none"
             [class.text-center]="col.align === 'center'"
             [class.text-right]="col.align === 'right'"
             [class.cursor-pointer]="isColumnSortable(col)"
-            [class.hover:text-foreground]="isColumnSortable(col)"
+            [class.hover:text-[#0F172A]]="isColumnSortable(col)"
             [attr.data-testid]="'sort-header-' + (col.sortField || col.key)"
             (click)="onHeaderClick(col, $event)"
           >
             <div
-              class="inline-flex items-center gap-1.5"
+              class="inline-flex items-center gap-1"
               [class.justify-center]="col.align === 'center'"
               [class.justify-end]="col.align === 'right'"
             >
@@ -23,10 +23,10 @@
 
               @if (isColumnSortable(col)) {
                 @let sortInfo = getSortInfo(col);
-                <span class="inline-flex items-center gap-1">
+                <span class="inline-flex items-center">
                   @if (sortInfo.direction === 'ASC') {
                     <svg
-                      class="w-3.5 h-3.5 text-primary"
+                      class="w-3.5 h-3.5 text-[#4F46E5]"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -41,7 +41,7 @@
                     </svg>
                   } @else if (sortInfo.direction === 'DESC') {
                     <svg
-                      class="w-3.5 h-3.5 text-primary"
+                      class="w-3.5 h-3.5 text-[#4F46E5]"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -56,7 +56,7 @@
                     </svg>
                   } @else {
                     <svg
-                      class="w-3.5 h-3.5 text-muted-foreground/50"
+                      class="w-3.5 h-3.5 text-[#94A3B8]/70"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -74,7 +74,7 @@
                   @if (sortInfo.priority !== null && dataSource().sorts().length > 1) {
                     <span
                       [attr.data-testid]="'sort-priority-' + (col.sortField || col.key)"
-                      class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary/15 text-primary text-[10px] font-bold"
+                      class="inline-flex items-center justify-center w-4 h-4 ml-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] text-[10px] font-bold"
                     >
                       {{ sortInfo.priority }}
                     </span>
@@ -86,19 +86,19 @@
         }
 
         @if (hasPermittedActions()) {
-          <th scope="col" class="px-4 py-3.5 font-semibold text-right">
+          <th scope="col" class="px-4 py-3.5 text-right text-[11px] font-semibold uppercase tracking-wider text-[#64748B] whitespace-nowrap select-none">
             Operações
           </th>
         }
       </tr>
     </thead>
 
-    <tbody class="divide-y divide-border">
+    <tbody>
       @for (row of dataSource().items(); track row.id) {
-        <tr class="odd:bg-background even:bg-muted/30 hover:bg-primary/5 transition-colors">
+        <tr class="border-b border-[#F1F5F9] last:border-b-0 hover:bg-[#F8FAFC] transition-colors text-sm text-[#334155]">
           @for (col of dataSource().columns(); track col.key) {
             <td
-              class="px-4 py-3.5 whitespace-nowrap"
+              class="px-4 py-3.5 align-middle whitespace-nowrap"
               [class.text-center]="col.align === 'center'"
               [class.text-right]="col.align === 'right'"
             >
@@ -110,7 +110,7 @@
           }
 
           @if (hasPermittedActions()) {
-            <td class="px-4 py-3.5 whitespace-nowrap text-right">
+            <td class="px-4 py-3.5 align-middle whitespace-nowrap text-right">
               <div class="inline-flex items-center justify-end gap-1.5">
                 <ng-container
                   [ngTemplateOutlet]="rowActions"
@@ -126,16 +126,30 @@
             [attr.colspan]="
               dataSource().columns().length + (hasPermittedActions() ? 1 : 0)
             "
-            class="px-6 py-12 text-center"
+            class="py-14 px-4 text-center"
           >
-            <div class="flex flex-col items-center justify-center gap-1.5">
-              <p class="text-base font-semibold text-foreground">
-                {{ emptyTitle() }}
-              </p>
-              <p class="text-sm text-muted-foreground">
-                {{ emptyDescription() }}
-              </p>
-            </div>
+            <svg
+              class="w-10 h-10 mx-auto mb-3 text-[#94A3B8]"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+              <line x1="16" x2="16" y1="2" y2="6" />
+              <line x1="8" x2="8" y1="2" y2="6" />
+              <line x1="3" x2="21" y1="10" y2="10" />
+            </svg>
+            <p class="text-sm font-semibold text-[#0F172A]">
+              {{ emptyTitle() }}
+            </p>
+            <p class="text-xs text-[#64748B] mt-1">
+              {{ emptyDescription() }}
+            </p>
           </td>
         </tr>
       }
@@ -144,19 +158,19 @@
 </div>
 
 <!-- Visão Mobile: Cards -->
-<div class="flex flex-col gap-3 md:hidden" data-testid="mobile-card-list">
+<div class="flex flex-col gap-3 p-4 md:hidden" data-testid="mobile-card-list">
   @for (row of dataSource().items(); track row.id) {
     <div
       data-testid="mobile-card-row"
-      class="bg-card border border-border rounded-xl p-3.5 shadow-xs flex flex-col gap-2.5"
+      class="bg-white border border-[#E2E8F0] rounded-xl p-3.5 flex flex-col gap-2.5"
     >
       <div class="flex flex-col gap-2">
         @for (col of dataSource().columns(); track col.key) {
           <div class="flex items-start justify-between gap-3 text-sm">
-            <span class="text-xs font-medium text-muted-foreground uppercase tracking-wide shrink-0 pt-0.5">
+            <span class="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider shrink-0 pt-0.5">
               {{ col.label }}
             </span>
-            <div class="text-right text-foreground break-words min-w-0">
+            <div class="text-right text-[#334155] break-words min-w-0">
               <ng-container
                 [ngTemplateOutlet]="cellContent"
                 [ngTemplateOutletContext]="{ row: row, col: col }"
@@ -167,7 +181,7 @@
       </div>
 
       @if (hasPermittedActions()) {
-        <div class="flex flex-wrap items-center justify-end gap-2 pt-2.5 border-t border-border">
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2.5 border-t border-[#F1F5F9]">
           <ng-container
             [ngTemplateOutlet]="rowActions"
             [ngTemplateOutletContext]="{ row: row }"
@@ -176,15 +190,29 @@
       }
     </div>
   } @empty {
-    <div class="bg-card border border-border rounded-xl px-4 py-10 text-center shadow-xs">
-      <div class="flex flex-col items-center justify-center gap-1.5">
-        <p class="text-base font-semibold text-foreground">
-          {{ emptyTitle() }}
-        </p>
-        <p class="text-sm text-muted-foreground">
-          {{ emptyDescription() }}
-        </p>
-      </div>
+    <div class="py-14 px-4 text-center">
+      <svg
+        class="w-10 h-10 mx-auto mb-3 text-[#94A3B8]"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+        <line x1="16" x2="16" y1="2" y2="6" />
+        <line x1="8" x2="8" y1="2" y2="6" />
+        <line x1="3" x2="21" y1="10" y2="10" />
+      </svg>
+      <p class="text-sm font-semibold text-[#0F172A]">
+        {{ emptyTitle() }}
+      </p>
+      <p class="text-xs text-[#64748B] mt-1">
+        {{ emptyDescription() }}
+      </p>
     </div>
   }
 </div>
@@ -228,13 +256,24 @@
       @if (badges.length > 0) {
         <div class="flex flex-wrap gap-1 justify-end md:justify-start">
           @for (b of badges; track b.label) {
-            <ui-badge [variant]="b.variant || 'info'">
+            <ui-badge
+              [variant]="b.variant || 'info'"
+              [class]="
+                b.label === 'Cancelada' || b.label === 'Recusada'
+                  ? 'bg-[#FFF1F2] text-[#E11D48]'
+                  : b.label === 'Pendente'
+                    ? 'bg-[#FFFBEB] text-[#D97706]'
+                    : b.label === 'Confirmada' || b.label === 'Aprovada'
+                      ? 'bg-[#ECFDF5] text-[#059669]'
+                      : ''
+              "
+            >
               {{ b.label }}
             </ui-badge>
           }
         </div>
       } @else {
-        <span class="text-xs text-muted-foreground italic">Nenhum</span>
+        <span class="text-xs text-[#94A3B8] italic">Nenhum</span>
       }
     }
     @default {
@@ -248,9 +287,6 @@
   @for (action of getVisibleActionsForRow(row); track action.id) {
     <button
       type="button"
-      ui-button
-      size="sm"
-      [variant]="action.variant || 'outline'"
       [disabled]="isActionDisabled(action, row)"
       [title]="
         isActionDisabled(action, row)
@@ -259,6 +295,11 @@
       "
       [attr.data-testid]="'action-' + action.id"
       (click)="action.handler(row)"
+      [class]="
+        action.variant === 'destructive'
+          ? 'h-8 px-3 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-xs text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed'
+          : 'h-8 px-2.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:text-[#0F172A] text-xs font-medium text-[#475569] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
+      "
     >
       {{ getActionLabel(action, row) }}
     </button>

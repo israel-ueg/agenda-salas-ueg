@@ -8,7 +8,6 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { AuthService } from '../../../core/auth/auth.service';
 import { BadgeComponent } from '../ui/badge.component';
-import { ButtonComponent } from '../ui/button.component';
 import {
   CrudTableDataSource,
   TableColumnDef,
@@ -23,7 +22,7 @@ const brlFormatter = new Intl.NumberFormat('pt-BR', {
 @Component({
   selector: 'ui-data-table',
   standalone: true,
-  imports: [NgTemplateOutlet, BadgeComponent, ButtonComponent],
+  imports: [NgTemplateOutlet, BadgeComponent],
   templateUrl: './ui-data-table.component.html',
   styleUrl: './ui-data-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
