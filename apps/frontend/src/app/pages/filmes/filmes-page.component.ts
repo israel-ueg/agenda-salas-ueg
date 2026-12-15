@@ -21,6 +21,7 @@ export class FilmesPageComponent {
     title: 'Gerenciamento de Filmes',
     subtitle: 'Cadastre, pesquise e gerencie o catálogo de obras cinematográficas.',
     entityLabel: 'Filme',
+    emptyTitle: 'Nenhum filme encontrado',
     resource: 'filmes',
     service: this.filmesService,
     columns: [

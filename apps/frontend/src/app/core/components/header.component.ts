@@ -18,11 +18,15 @@ import { ButtonComponent } from '../../shared/components/ui/button.component';
       (menuToggle)="menuToggle.emit()"
     >
       @if (!authService.isAuth()) {
-        <a logo routerLink="/" class="flex items-center gap-2 font-bold text-lg text-primary hover:text-primary-hover transition-colors">
-          <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-          </svg>
-          <span class="truncate">UEG Secure Portal</span>
+        <a logo routerLink="/" class="flex items-center gap-2 font-bold text-sm tracking-tight text-[#0F172A] hover:text-[#4F46E5] transition-colors">
+          <div class="w-8 h-8 rounded-[10px] bg-[#4F46E5] flex items-center justify-center text-white shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="14" x="2" y="3" rx="2" />
+              <line x1="8" x2="16" y1="21" y2="21" />
+              <line x1="12" x2="12" y1="17" y2="21" />
+            </svg>
+          </div>
+          <span class="truncate">UEG LABS</span>
         </a>
       }
 

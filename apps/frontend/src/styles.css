@@ -16,36 +16,36 @@
   --color-ueg-green-950: oklch(18% 0.05 155);
 
   /* === TOKENS SEMÂNTICOS (Light) === */
-  --color-primary:            var(--color-ueg-green-600);
-  --color-primary-foreground:  oklch(98% 0 0);
-  --color-primary-hover:       var(--color-ueg-green-700);
+  --color-primary:            #4F46E5;
+  --color-primary-foreground:  #FFFFFF;
+  --color-primary-hover:       #4338CA;
 
-  --color-background:          oklch(98% 0.005 264);
-  --color-foreground:          oklch(20% 0.02 264);
+  --color-background:          #F8FAFC;
+  --color-foreground:          #0F172A;
 
-  --color-surface:             oklch(100% 0 0);
-  --color-surface-foreground:  oklch(20% 0.02 264);
+  --color-surface:             #FFFFFF;
+  --color-surface-foreground:  #0F172A;
 
-  --color-muted:               oklch(95% 0.005 264);
-  --color-muted-foreground:    oklch(45% 0.02 264);
+  --color-muted:               #F1F5F9;
+  --color-muted-foreground:    #64748B;
 
-  --color-border:              oklch(90% 0.01 264);
-  --color-ring:                var(--color-ueg-green-500);
+  --color-border:              #E2E8F0;
+  --color-ring:                #4F46E5;
   
   --color-card:                var(--color-surface);
   --color-card-foreground:     var(--color-surface-foreground);
 
-  --color-success:             oklch(60% 0.16 145);
-  --color-success-foreground:  oklch(98% 0 0);
+  --color-success:             #10B981;
+  --color-success-foreground:  #FFFFFF;
 
-  --color-warning:             oklch(75% 0.15 75);
-  --color-warning-foreground:  oklch(25% 0.05 75);
+  --color-warning:             #D97706;
+  --color-warning-foreground:  #FFFFFF;
 
-  --color-destructive:         oklch(55% 0.2 27);
-  --color-destructive-foreground: oklch(98% 0 0);
+  --color-destructive:         #E11D48;
+  --color-destructive-foreground: #FFFFFF;
 
-  --color-info:                oklch(60% 0.15 250);
-  --color-info-foreground:     oklch(98% 0 0);
+  --color-info:                #4F46E5;
+  --color-info-foreground:     #FFFFFF;
 
   /* === RADIUS === */
   --radius-sm:  0.25rem;

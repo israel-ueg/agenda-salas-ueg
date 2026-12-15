@@ -62,19 +62,19 @@
           @case ('select') {
             <label
               [for]="'ctrl-' + field.name"
-              class="text-sm font-medium text-foreground"
+              class="block text-xs font-semibold text-[#334155]"
             >
               {{ field.label }}
               @if (field.required) {
-                <span class="text-destructive">*</span>
+                <span class="text-[#E11D48]">*</span>
               }
             </label>
             <select
               [id]="'ctrl-' + field.name"
               [formControlName]="field.name"
               [attr.data-testid]="'input-' + field.name"
-              class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-              [class.border-destructive]="!!getControlErrorMessage(field.name)"
+              class="flex h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:border-[#4F46E5] focus-visible:ring-2 focus-visible:ring-[#4F46E5]/15 disabled:opacity-50 transition-all"
+              [class.border-[#E11D48]]="!!getControlErrorMessage(field.name)"
             >
               <option value="">Selecione...</option>
               @for (opt of getFieldOptions(field); track opt.value) {
@@ -84,7 +84,7 @@
               }
             </select>
             @if (getControlErrorMessage(field.name); as err) {
-              <p class="text-sm text-destructive font-medium" data-testid="field-error">
+              <p class="text-xs text-[#E11D48] font-medium" data-testid="field-error">
                 {{ err }}
               </p>
             }
@@ -92,15 +92,17 @@
 
           @case ('multiselect') {
             <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-medium text-foreground">
+              <span [id]="'lbl-' + field.name" class="block text-xs font-semibold text-[#334155]">
                 {{ field.label }}
                 @if (field.required) {
-                  <span class="text-destructive">*</span>
+                  <span class="text-[#E11D48]">*</span>
                 }
-              </label>
+              </span>
               <div
-                class="border border-border rounded-lg p-3 bg-background max-h-48 overflow-y-auto flex flex-col gap-2"
-                [class.border-destructive]="!!getControlErrorMessage(field.name)"
+                role="group"
+                [attr.aria-labelledby]="'lbl-' + field.name"
+                class="border border-[#CBD5E1] rounded-lg p-3 bg-white max-h-48 overflow-y-auto flex flex-col gap-2"
+                [class.border-[#E11D48]]="!!getControlErrorMessage(field.name)"
                 [attr.data-testid]="'multiselect-' + field.name"
               >
                 @for (opt of getFieldOptions(field); track opt.value) {
@@ -143,11 +145,14 @@
           @case ('currency') {
             @if (field.masked) {
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-foreground">{{
+                <span [id]="'lbl-' + field.name" class="block text-xs font-semibold text-[#334155]">{{
                   field.label
-                }}</label>
+                }}</span>
                 <div
-                  class="flex h-10 w-full items-center rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground"
+                  role="textbox"
+                  aria-readonly="true"
+                  [attr.aria-labelledby]="'lbl-' + field.name"
+                  class="flex h-10 w-full items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#64748B]"
                 >
                   R$ ••••• (Requer permissão {{ field.requiredRole || 'especial' }})
                 </div>

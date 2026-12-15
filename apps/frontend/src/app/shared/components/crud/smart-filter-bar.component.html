@@ -232,6 +232,7 @@
             <select
               [value]="row.field"
               [attr.data-testid]="'adv-field-' + idx"
+              [attr.aria-label]="'Campo da condição ' + (idx + 1)"
               (change)="onAdvancedFieldChange(idx, $event)"
               class="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] min-w-[160px] focus:outline-none focus:border-[#4F46E5]"
             >
@@ -246,6 +247,7 @@
             <select
               [value]="row.operator"
               [attr.data-testid]="'adv-operator-' + idx"
+              [attr.aria-label]="'Operador da condição ' + (idx + 1)"
               (change)="onAdvancedOperatorChange(idx, $event)"
               class="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] min-w-[160px] focus:outline-none focus:border-[#4F46E5]"
             >
@@ -266,6 +268,7 @@
                   placeholder="Valor inicial"
                   [value]="row.valueStart"
                   [attr.data-testid]="'adv-value-start-' + idx"
+                  [attr.aria-label]="'Valor inicial da condição ' + (idx + 1)"
                   (input)="onAdvancedValueStartChange(idx, $event)"
                   class="h-9 flex-1 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
                 />
@@ -275,6 +278,7 @@
                   placeholder="Valor final"
                   [value]="row.valueEnd"
                   [attr.data-testid]="'adv-value-end-' + idx"
+                  [attr.aria-label]="'Valor final da condição ' + (idx + 1)"
                   (input)="onAdvancedValueEndChange(idx, $event)"
                   class="h-9 flex-1 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
                 />
@@ -287,6 +291,7 @@
               <select
                 [value]="row.value"
                 [attr.data-testid]="'adv-value-' + idx"
+                [attr.aria-label]="'Valor da condição ' + (idx + 1)"
                 (change)="onAdvancedValueChange(idx, $event)"
                 class="h-9 flex-1 min-w-[180px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
               >
@@ -303,6 +308,7 @@
                 placeholder="Informe o valor..."
                 [value]="row.value"
                 [attr.data-testid]="'adv-value-' + idx"
+                [attr.aria-label]="'Valor da condição ' + (idx + 1)"
                 (input)="onAdvancedValueChange(idx, $event)"
                 class="h-9 flex-1 min-w-[180px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
               />

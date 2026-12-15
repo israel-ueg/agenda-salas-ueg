@@ -21,6 +21,7 @@ export class SalasPageComponent {
     title: 'Salas e Laboratórios',
     subtitle: 'Gerencie as salas de aula, laboratórios e auditórios do campus.',
     entityLabel: 'Sala',
+    emptyTitle: 'Nenhuma sala encontrada',
     resource: 'salas',
     service: this.salasService,
     columns: [

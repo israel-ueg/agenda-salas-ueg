@@ -21,6 +21,7 @@ export class CategoriasPageComponent {
     title: 'Gerenciamento de Categorias',
     subtitle: 'Cadastre, pesquise e gerencie as categorias do sistema.',
     entityLabel: 'Categoria',
+    emptyTitle: 'Nenhuma categoria encontrada',
     resource: 'categorias',
     service: this.categoriasService,
     columns: [

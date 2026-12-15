@@ -32,6 +32,7 @@ export class UsersListComponent {
     subtitle:
       'Gerencie os usuários cadastrados, aprove cadastros, atribua perfis e redefina senhas.',
     entityLabel: 'Usuário',
+    emptyTitle: 'Nenhum usuário encontrado',
     resource: 'users',
     service: this.usersService,
     columns: [

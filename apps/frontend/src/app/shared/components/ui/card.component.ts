@@ -9,7 +9,7 @@ import { cn } from '../../utils/cn.util';
 export class CardComponent {
   class = input<string>('');
   @HostBinding('class') get hostClasses() {
-    return cn('block rounded-xl border border-border bg-card text-card-foreground shadow-card transition-all duration-200', this.class());
+    return cn('block rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A] shadow-xs transition-all duration-200', this.class());
   }
 }
 

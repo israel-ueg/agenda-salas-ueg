@@ -30,6 +30,7 @@ export class PerfisPageComponent {
     title: 'Gerenciamento de Perfis de Acesso',
     subtitle: 'Gerencie os perfis e permissões atribuídas no sistema.',
     entityLabel: 'Perfil',
+    emptyTitle: 'Nenhum perfil encontrado',
     resource: 'perfis',
     service: this.perfisService,
     customModalComponent: PerfilFormModalComponent,
