@@ -81,4 +81,24 @@ describe('LoginComponent', () => {
 
     expect(component.errorMsg()).toContain('E-mail ou senha incorretos');
   });
+
+  it('should toggle password visibility without submitting the form', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const passwordInput = host.querySelector('#password') as HTMLInputElement;
+    const toggleBtn = host.querySelector('[data-testid="toggle-password-visibility"]') as HTMLButtonElement;
+
+    expect(passwordInput.type).toBe('password');
+    expect(toggleBtn.type).toBe('button');
+
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect(component.showPassword()).toBe(true);
+    expect(passwordInput.type).toBe('text');
+
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect(component.showPassword()).toBe(false);
+    expect(passwordInput.type).toBe('password');
+    expect(mockAuthService.login).not.toHaveBeenCalled();
+  });
 });
