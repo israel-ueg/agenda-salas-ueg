@@ -1,5 +1,4 @@
 import { DataSource } from 'typeorm';
-import { join } from 'path';
 import { SENSITIVE_DATA_ROLE, ERROR_CODES } from '@repo/utils';
 import { CrudService, CrudDeps } from './crud.service';
 import { CrudConfig, AuthenticatedUser } from './crud.types';
